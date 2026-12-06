@@ -1,0 +1,164 @@
+title: The Vigil - The Road Up
+tempo: 72          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE VIGIL: one loop of sixteen bars (53.3 s) heard five ways. Every layer is written on the same chords, so the game
+# may bring any of them up over any other.
+#
+#   a  bars  1-4    Dm | Bbmaj7 | F | C          the road theme's first phrase: a rise (A, D, E, F) and a slow fall
+#   b  bars  5-8    Dm | Bb | Gm | Asus4         it turns: the rising cell on G minor (G, B flat, D), left open on A
+#   c  bars  9-12   F | C/E | Dm | G/B           the answer, a fifth higher; its last bar brightens (B natural: dorian)
+#   d  bars 13-16   Gm/Bb | Dm/A | Asus4 | Dsus2 and darkens again (B flat) over a bass going down by steps to the open D
+#
+# The layers (#mix layer):
+#   air    what is always there out of doors: violas holding one open fifth (D and A) and one line of high violins.
+#          No chords are held in it and it has no bass: a held triad to a bar is a chorale, and this is not a church.
+#   tune   the road theme on the cellos, a harp under it. Heard when nothing is near.
+#   nave   indoors: basses and cellos low, a horn far off, a piano letting single notes fall.
+#   tense  something is awake: a plucked pulse, a drum like a heart, violas holding, a kettledrum now and then.
+#   fight  it has come to blows: short bows in sixteenths, low drums, brass on the bar, the theme on the horn.
+#
+# Dynamics choose the recording (strings at mp and over speak at once, at p and under they bloom) and shape the phrase;
+# the balance is the #mix lines'.
+
+tracks:
+  dr   = violas role=pad
+  hi   = violins role=pad
+  tune = cellos role=lead
+  harp = harp role=keys
+  nvc  = cellos role=pad
+  ncb  = contrabass role=bass
+  nhn  = horn role=pad
+  pno  = piano role=keys
+  tpz  = cellos pizz role=bass
+  tvla = violas role=pad
+  ttmp = timpani role=drums
+  thb  = kit
+  fsp  = spiccato role=colour
+  fpz  = upright bass role=bass
+  fcb  = contrabass role=bass
+  fbr  = brass role=pad
+  fhn  = horn role=lead
+  ftmp = timpani role=drums
+  fdr  = kit
+
+#mix layer air = dr, hi
+#mix layer tune = tune, harp
+#mix layer nave = nvc, ncb, nhn, pno
+#mix layer tense = tpz, tvla, ttmp, thb
+#mix layer fight = fsp, fpz, fcb, fbr, fhn, ftmp, fdr
+#mix room space=hall wet=1.2
+#mix track dr gain=4 lp=4200
+#mix track hi gain=2.5 lp=6000
+#mix track tune gain=0
+#mix track harp gain=-5
+#mix track nvc gain=6
+#mix track ncb gain=0
+#mix track nhn gain=4 dry=0.5 send=1.1 lp=3200
+#mix track pno gain=0 send=0.6
+#mix track tpz gain=3
+#mix track tvla gain=6
+#mix track ttmp gain=-1
+#mix track thb gain=4
+#mix track fsp gain=6
+#mix track fpz gain=-6
+#mix track fcb gain=-3
+#mix track fbr gain=8
+#mix track fhn gain=-2
+#mix track ftmp gain=-5
+#mix track fdr gain=2
+
+[a] bars=4 dyn=p
+chords: Dm | Bbmaj7 | F | C
+dr:   | pp [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4 |
+hi:   | pp A5:4~ | A5:4 | A5:4 | G5:4 |
+tune: | mp r:1 A3:1 D4:1 E4:1 | F4:2.5 E4:.5 D4:1 | C4:2 A3:2 | r:1 G3:1 C4:1 D4:1 |
+harp: | p D2:.5 A2 D3 F3 A3:2 | r:4 | F2:.5 C3 F3 A3 C4:2 | r:4 |
+nvc:  | p [D3 A3]:4 | [D3 F3]:4 | [C3 F3]:4 | [C3 G3]:4 |
+ncb:  | p D2:4 | Bb1:4 | F2:4 | C2:4 |
+nhn:  | r:4 | r:4 | r:4 | r:4 |
+pno:  | p [D2 D3]:3 A4:1 | D5:2 A4:2 | r:2 C5:2 | r:1 G4:1 E4:2 |
+tpz:  bass "1 - - 1 - - 5 -" 8
+tvla: | p [A3 D4]:4 | [A3 D4]:4 | [A3 C4]:4 | [G3 C4]:4 |
+ttmp: | p D2:4 | r:4 | r:4 | r:3 G2:.5 G2:.5 |
+thb.bassdrum: x.o.............
+fsp:  motif "1 1 5 1 3 1 5 1" 16
+fpz:  bass eighths
+fcb:  bass roots
+fbr:  comp X....x.. short low voices=3
+fhn:  | mf r:1 A3:1 D4:1 E4:1 | F4:2.5 E4:.5 D4:1 | C4:2 A3:2 | r:1 G3:1 C4:1 D4:1 |
+ftmp: | mf D2:1 r:3 | Bb2:1 r:3 | F2:1 r:3 | C3:1 r:1 G2:.5 G2 G2 G2 |
+fdr.bassdrum:  | X.......x.....x. | X.......x....... | X.......x.....x. | X.....x.x...x... |
+fdr.tom-low:   | ....x.......x... | ....x.......x.x. | ....x.......x... | ....x.....x.xxxx |
+fdr.framedrum: | ..x...x...x...x. |
+
+[b] bars=4 dyn=p
+chords: Dm | Bb | Gm | Asus4
+dr:   | pp [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4 |
+hi:   | pp A5:4 | Bb5:4~ | Bb5:4 | A5:4 |
+tune: | mp E4:2.5 D4:.5 C4:1 | D4:3 r:1 | r:1 G3:1 Bb3:1 D4:1 | E4:2 D4:1 E4:1 |
+harp: | p D2:.5 A2 D3 F3 A3:2 | r:4 | G1:.5 D2 G2 Bb2 D3:2 | r:4 |
+nvc:  | p [D3 A3]:4 | [D3 F3]:4 | [D3 G3]:4 | [E3 A3]:4 |
+ncb:  | p D2:4 | Bb1:4 | G1:4 | A1:4 |
+nhn:  | pp D3:4~ | D3:4~ | D3:4 | E3:4 |
+pno:  | p [D2 D3]:3 A4:1 | D5:2 F4:2 | r:1 G4:1 Bb4:1 D5:1 | E5:2 r:2 |
+tpz:  bass "1 - - 1 - - 5 -" 8
+tvla: | p [A3 D4]:4 | [Bb3 D4]:4~ | [Bb3 D4]:4 | [A3 D4]:4 |
+ttmp: | p D2:4 | r:4 | r:4 | r:3 A2:.5 A2:.5 |
+thb.bassdrum: x.o.............
+fsp:  motif "1 1 5 1 3 1 5 1" 16
+fpz:  bass eighths
+fcb:  bass roots
+fbr:  comp X....x.. short low voices=3
+fhn:  | mf E4:2.5 D4:.5 C4:1 | D4:3 r:1 | r:1 G3:1 Bb3:1 D4:1 | E4:2 D4:1 E4:1 |
+ftmp: | mf D2:1 r:3 | Bb2:1 r:3 | G2:1 r:3 | A2:1 r:1 A2:.5 A2 A2 A2 |
+fdr.bassdrum:  | X.......x.....x. | X.......x....... | X.......x.....x. | X.....x.x...x... |
+fdr.tom-low:   | ....x.......x... | ....x.......x.x. | ....x.......x... | ....x.....x.xxxx |
+fdr.framedrum: | ..x...x...x...x. |
+
+[c] bars=4 dyn=p
+chords: F | C/E | Dm | G/B
+dr:   | pp [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4 |
+hi:   | pp C6:4~ | C6:4 | D6:4~ | D6:4 |
+tune: | mp A4:2.5 G4:.5 F4:1 | G4:2 E4:1 C4:1 | F4:2.5 E4:.5 D4:1 | D4:2 B3:2 |
+harp: | p F2:.5 C3 F3 A3 C4:2 | r:4 | D2:.5 A2 D3 F3 A3:2 | r:4 |
+nvc:  | p [C3 F3]:4 | [C3 G3]:4 | [D3 F3]:4 | [D3 G3]:4 |
+ncb:  | p F2:4 | E2:4 | D2:4 | B1:4 |
+nhn:  | pp F3:4 | E3:4 | D3:4~ | D3:4 |
+pno:  | p [F2 F3]:3 C5:1 | G4:2 E4:2 | r:2 F4:1 A4:1 | B4:2 D5:2 |
+tpz:  bass "1 - - 1 - - 5 -" 8
+tvla: | p [A3 C4]:4 | [G3 C4]:4 | [A3 D4]:4 | [B3 D4]:4 |
+ttmp: | p F2:4 | r:4 | D2:4 | r:3 G2:.5 G2:.5 |
+thb.bassdrum: x.o.............
+fsp:  motif "1 1 5 1 3 1 5 1" 16
+fpz:  bass eighths
+fcb:  bass roots
+fbr:  comp X....x.. short low voices=3
+fhn:  | mf A4:2.5 G4:.5 F4:1 | G4:2 E4:1 C4:1 | F4:2.5 E4:.5 D4:1 | D4:2 B3:2 |
+ftmp: | mf F2:1 r:3 | E2:1 r:3 | D2:1 r:3 | B2:1 r:1 G2:.5 G2 G2 G2 |
+fdr.bassdrum:  | X.......x.....x. | X.......x....... | X.......x.....x. | X.....x.x...x... |
+fdr.tom-low:   | ....x.......x... | ....x.......x.x. | ....x.......x... | ....x.....x.xxxx |
+fdr.framedrum: | ..x...x...x...x. |
+
+[d] bars=4 dyn=p
+chords: Gm/Bb | Dm/A | Asus4 | Dsus2
+dr:   | pp [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4 |
+hi:   | pp D6:4~ | D6:4 | E6:2 D6:2 | A5:4 |
+tune: | mp r:1 G3:1 Bb3:1 D4:1 | F4:2 E4:1 D4:1 | E4:3 D4:1 | D4:4 |
+harp: | p Bb1:.5 G2 Bb2 D3 G3:2 | r:4 | A1:.5 E2 A2 D3 E3:2 | r:4 |
+nvc:  | p [D3 G3]:4 | [D3 F3]:4 | [E3 A3]:4 | [D3 A3]:4 |
+ncb:  | p Bb1:4 | A1:4~ | A1:4 | D2:4 |
+nhn:  | pp D3:4~ | D3:2 F3:2 | E3:4 | D3:2 r:2 |
+pno:  | p Bb4:2 G4:2 | r:2 A4:2 | [A1 A2]:2 E4:1 D4:1 | [D2 D3]:2 E4:1 A4:1 |
+tpz:  bass "1 - - 1 - - 5 -" 8
+tvla: | p [Bb3 D4]:4 | [A3 D4]:4 | [A3 E4]:4 | [A3 D4]:4 |
+ttmp: | p Bb2:4 | A2:4 | A2:2 A2:1 A2:.5 A2:.5 | D2:4 |
+thb.bassdrum: x.o.............
+fsp:  motif "1 1 5 1 3 1 5 1" 16
+fpz:  bass eighths
+fcb:  bass roots
+fbr:  comp X....x.. short low voices=3
+fhn:  | mf r:1 G3:1 Bb3:1 D4:1 | F4:2 E4:1 D4:1 | E4:3 D4:1 | D4:4 |
+ftmp: | mf Bb2:1 r:3 | A2:1 r:3 | A2:1 r:1 A2:.5 A2 A2 A2 | D2:1 r:1 A2:.5 A2 A2 A2 |
+fdr.bassdrum:  | X.......x.....x. | X.......x....... | X.......x.....x. | X.....x.x...x... |
+fdr.tom-low:   | ....x.......x... | ....x.......x.x. | ....x.......x... | ....x.....x.xxxx |
+fdr.framedrum: | ..x...x...x...x. |

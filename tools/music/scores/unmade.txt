@@ -1,0 +1,66 @@
+title: The Vigil - Unmade
+tempo: 68.571          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE ENDING: bars of exactly 3.5 s. The scene is over at 22.2 s; the cue's last bar line (24.5) is where the Vigil's
+# own air and tune come back in under what is still ringing.
+#
+#   falls  bars 1-2    0.0  it goes down on both knees: a soft stroke, the strings falling (D, C, B flat, A)
+#                      3.5  thin while it speaks (4.5 to 7.1 s): a low D, the violas' A
+#   light  bars 3-4    7.0  a line of light stands up (7.5) and it is taken apart: a high A, a harp climbing,
+#                           the strings rising under it over B flat and then C
+#   left   bars 5-7   14.0  what it leaves: an open D, quiet (D, A and E: no third, so neither glad nor grieving).
+#                           The road theme's rise in the cellos, and for once it goes on up to the A and stays
+#   end               24.5  the Vigil's loop, bar 1
+#
+# hi, tune and harp are the Vigil loop's own tracks and sit at its seats.
+
+tracks:
+  hi   = violins role=pad
+  tune = cellos role=lead
+  harp = harp role=keys
+  stv  = violins role=lead
+  vla  = violas role=pad
+  vc   = cellos role=pad
+  cb   = contrabass role=bass
+  hn   = horn role=pad
+  timp = timpani role=drums
+  dr   = kit
+
+#mix room space=hall wet=1.2
+#mix track hi gain=2.5 lp=6000
+#mix track tune gain=0
+#mix track harp gain=-5
+#mix track stv gain=-1
+#mix track vla gain=6
+#mix track vc gain=6
+#mix track cb gain=0
+#mix track hn gain=5
+#mix track timp gain=-2
+#mix track dr gain=2
+
+[falls] bars=2 dyn=mf
+cb:   | mf D2:2 Bb1:2 | pp D2:4 |
+vc:   | mf [D3 F3]:4 | pp [D3 A3]:4 |
+vla:  | mf [F4 A4]:2 [F4 Bb4]:2 | pp A3:4 |
+stv:  | mf D5:1 C5:1 mp Bb4:1 p A4:1 | r:4 |
+timp: | f D2:1 r:3 | r:4 |
+dr.bassdrum: | x............... | ................ |
+
+[light] bars=2 dyn=p
+hi:   | r:.5 pp A5:3.5 | G5:4 |
+harp: | r:.5 p Bb2:.5 F3 Bb3 D4 F4 A4 D5 | mp C3:.5 G3 C4 E4 G4 C5 E5 G5 |
+vc:   | p [Bb2 F3]:4 | mp [C3 G3]:4 |
+cb:   | p Bb1:4 | mp C2:4 |
+vla:  | p [D4 F4]:4 | mp [E4 G4]:4 |
+stv:  | r:2 p D5:2 | mp E5:2 mf G5:2 |
+hn:   | r:4 | p [C3 G3]:4 |
+
+[left] bars=3 dyn=p
+hi:   | pp A5:4~ | A5:4~ | A5:4 |
+tune: | mp r:1 A3:1 D4:1 E4:1 | A4:4~ | A4:2 r:2 |
+harp: | mp D2:.5 A2 D3 E3 A3:2 | r:2 p D4:.5 E4 A4 D5 | E5:4 |
+vc:   | p [D3 A3]:4~ | [D3 A3]:4~ | [D3 A3]:4 |
+cb:   | p D2:4~ | D2:4~ | D2:4 |
+vla:  | p [E4 A4]:4~ | [E4 A4]:4~ | [E4 A4]:4 |
+stv:  | mp A5:4 | p E5:4 | pp D5:4 |
+hn:   | p [D3 A3]:4~ | [D3 A3]:4 | r:4 |

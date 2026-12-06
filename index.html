@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#04050a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Voidlight: The Vigil</title>
+  <meta name="description" content="A third-person action game that plays in the browser: a snow road up a mountain under a full moon, a great sword, three spells, and what keeps the temple at the end of it." />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <!-- the card a link to the game unfolds into (%SITE% is the address it is served from: see vite.config.ts) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Voidlight" />
+  <meta property="og:title" content="Voidlight: The Vigil" />
+  <meta property="og:description" content="A third-person action game that plays in the browser: a snow road up a mountain under a full moon, a great sword, three spells, and what keeps the temple at the end of it." />
+  <meta property="og:url" content="%SITE%/" />
+  <meta property="og:image" content="%SITE%/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A knight with a great sword stands on a snow road at night before a frozen gate, a temple with lit windows above on the mountain. Voidlight: The Vigil." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Voidlight: The Vigil" />
+  <meta name="twitter:description" content="A third-person action game that plays in the browser: a snow road up a mountain under a full moon, a great sword, three spells, and what keeps the temple at the end of it." />
+  <meta name="twitter:image" content="%SITE%/og.jpg" />
+  <meta name="twitter:image:alt" content="A knight with a great sword stands on a snow road at night before a frozen gate, a temple with lit windows above on the mountain. Voidlight: The Vigil." />
+  <style>
+    html, body { margin: 0; position: fixed; inset: 0; background: #04050a; overflow: hidden; touch-action: none; overscroll-behavior: none;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    canvas#gl { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; cursor: crosshair; transition: filter 0.22s ease; }
+    /* a panel is open over the game (the HUD sets this): the world, held still, falls back behind it */
+    body.held canvas#gl { filter: blur(7px) brightness(0.55) saturate(0.8); cursor: default; }
+    #boot { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #04050a;
+      transition: opacity 1.6s ease; pointer-events: none; }
+    #boot.done { opacity: 0; }
+    #boot.wait .bar { opacity: 0; }
+    #boot .bar { width: min(220px, 46vw); height: 2px; background: #15161d; }
+    #boot .bar i { display: block; height: 100%; width: 0; background: #c8752c; box-shadow: 0 0 12px #c8752c; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="boot"><div class="bar"><i id="bar"></i></div></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

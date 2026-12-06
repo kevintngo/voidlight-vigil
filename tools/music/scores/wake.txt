@@ -1,0 +1,101 @@
+title: The Vigil - It Wakes
+tempo: 80          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE INSTRUMENT'S SCENE: eight bars of exactly 3 s = 24.0 s, a bar to a cut. It ends on the bar line where boss1
+# begins, on boss1's own last two bars (so the cue is let go there, and the loop's first bar rings with them).
+#
+#   bar 1   0.0  hall    a low D from nothing (basses, cellos)
+#   bar 2   3.0  helm    it speaks (3.6 to 8.1 s): the low D and A, one high A in the violins, nothing else;
+#                        under its last word a kettledrum starts on A, and a cymbal swells
+#   bar 4   9.0  opens   THE CHORD: D minor, everything: brass, all the strings, kettledrum, bass drum, cymbal, low
+#                        piano. Over it the theme's rise, D, E, F (the fires flare at 9.45)
+#   bar 5  12.0  arm     the strings alone answer, climbing over G minor (G, A, B flat, D) as the ice grows
+#   bar 6  15.0  sweep   the dominant with B flat on top; a kettledrum roll; the blow on beat two (15.75: the wave
+#                        of frost is loosed at 15.72), and the violins fall from it
+#   bar 7  18.0  named   a low D stroke (kettledrum, low piano, bass drum), and the tread: boss1's bars 15 and 16
+#   bar 9  24.0  end     boss1, bar 1
+#
+# cb, pz, vc, timp and dr are boss1's own tracks and sit at boss1's seats.
+
+tracks:
+  lowd = contrabass role=bass
+  lowc = cellos role=pad
+  hi   = violins role=pad
+  stv  = violins role=lead
+  stva = violas role=pad
+  hnm  = horn role=lead
+  br   = brass role=pad
+  pno  = piano role=keys
+  sw   = kit
+  cb   = contrabass role=bass
+  pz   = cellos pizz role=bass
+  vc   = cellos role=pad
+  timp = timpani role=drums
+  dr   = kit
+
+#mix room space=hall wet=1.1
+#mix track lowd gain=0
+#mix track lowc gain=4
+#mix env lowd,lowc 1:1=-16 2:1=0
+#mix track hi gain=2 lp=6000
+#mix track stv gain=0
+#mix track stva gain=5
+#mix track hnm gain=-2
+#mix track br gain=7
+#mix track pno gain=0
+#mix track sw gain=3
+#mix track cb gain=-2
+#mix track pz gain=0
+#mix track vc gain=2
+#mix track timp gain=-3
+#mix track dr gain=3
+
+[hall] bars=3 dyn=pp
+lowd: | pp D2:4~ | D2:4~ | D2:4 |
+lowc: | pp [D2 A2]:4~ | [D2 A2]:4~ | [D2 A2]:4 |
+hi:   | r:4 | pp A5:4~ | A5:4 |
+timp: | r:4 | r:4 | r:3 p A2:.25 A2 mp A2 A2 |
+
+[opens] bars=1 dyn=ff
+cb:   | ff D2:4 |
+vc:   | f [D3 A3]:4 |
+stva: | f [F4 A4]:4 |
+stv:  | ff D5:2 E5:1 F5:1 |
+hnm:  | ff D4:2 E4:1 F4:1 |
+br:   | ff [D2 A2 D3 F3 A3]:4 |
+pno:  | ff [D1 D2]:4 |
+timp: | ff D2:1 r:3 |
+dr.bassdrum: X...............
+sw.cymbal:   x...............
+sw.swell:    x...............
+
+[arm] bars=1 dyn=mf
+cb:   | mf G1:4 |
+vc:   | mf [D3 G3]:4 |
+stva: | mf [G4 Bb4]:4 |
+stv:  | mf G5:1 A5:1 Bb5:1 f D6:1 |
+hnm:  | mp [G3 D4]:4 |
+timp: | mf G2:1 r:3 |
+
+[sweep] bars=1 dyn=f
+cb:   | f A1:4 |
+vc:   | f [C#3 G3]:4 |
+stva: | f [E4 G4]:4 |
+stv:  | f Bb5:1 A5:.5! G5:.5 F5:.5 E5:.5 D5:.5 C#5:.5 |
+br:   | r:1 f [A2 E3 A3 C#4]:3 |
+timp: | mf A2:.25 A2 A2 A2 A2 A2 A2 A2 f A2 A2 A2 A2 ff A2 A2 A2 A2 |
+dr.bassdrum: ....X...........
+sw.cymbal:   ....x...........
+
+[named] bars=2 dyn=mf
+chords: Dm | A
+cb:   bass roots
+pz:   bass "1 1 5 1" 4
+vc:   | mf [D3 A3]:4 | [C#3 E3]:4 |
+timp: | f D2:1 r:1 D2:1 r:1 | A2:1 r:1 A2:.5 A2 A2 A2 |
+dr.bassdrum:  X.......x.......
+dr.tom-low:   ....x.......x.o.
+dr.framedrum: ..o...o...o...o.
+dr.swell:     | ................ | ...............x |
+pno:  | ff [D1 D2]:4 | r:4 |
+stv:  | mf D5:4 | r:4 |

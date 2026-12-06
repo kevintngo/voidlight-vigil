@@ -1,0 +1,29 @@
+{
+  "name": "Voidlight: The Vigil",
+  "short_name": "Voidlight",
+  "description": "A third-person action game that plays in the browser: a snow road up a mountain under a full moon, a great sword, three spells, and what keeps the temple at the end of it.",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#04050a",
+  "theme_color": "#04050a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

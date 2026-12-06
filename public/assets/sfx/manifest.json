@@ -1,0 +1,853 @@
+{
+  "lance": {
+    "file": "lance.m4a",
+    "dur": 1.85,
+    "peak": -1,
+    "rms": -13.9,
+    "onset": 0.005,
+    "ch": 2
+  },
+  "aegis_hit": {
+    "file": "aegis_hit.m4a",
+    "dur": 0.8,
+    "peak": -1,
+    "rms": -14.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "skybreak_impact": {
+    "file": "skybreak_impact.m4a",
+    "dur": 3,
+    "peak": -1.1,
+    "rms": -15.8,
+    "onset": 0,
+    "ch": 2
+  },
+  "tempest_roll": {
+    "file": "tempest_roll.m4a",
+    "dur": 3,
+    "peak": -1.9,
+    "rms": -17,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "swing3": {
+    "file": "swing3.m4a",
+    "dur": 0.7,
+    "peak": -3,
+    "rms": -18.4,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "shell_hit1": {
+    "file": "shell_hit1.m4a",
+    "dur": 0.5,
+    "peak": -1,
+    "rms": -16.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "shell_hit2": {
+    "file": "shell_hit2.m4a",
+    "dur": 0.5,
+    "peak": -1,
+    "rms": -16.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "hit_heavy": {
+    "file": "hit_heavy.m4a",
+    "dur": 0.85,
+    "peak": -1.1,
+    "rms": -20.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "freeze": {
+    "file": "freeze.m4a",
+    "dur": 0.8,
+    "peak": -5.1,
+    "rms": -22.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "blast": {
+    "file": "blast.m4a",
+    "dur": 1.2,
+    "peak": -1,
+    "rms": -14.2,
+    "onset": 0.002,
+    "ch": 1
+  },
+  "faultline_erupt1": {
+    "file": "faultline_erupt1.m4a",
+    "dur": 1.4,
+    "peak": -2,
+    "rms": -17.1,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "faultline_erupt2": {
+    "file": "faultline_erupt2.m4a",
+    "dur": 1.4,
+    "peak": -3.5,
+    "rms": -17.7,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "singularity_cast": {
+    "file": "singularity_cast.m4a",
+    "dur": 0.95,
+    "peak": -2,
+    "rms": -14.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "maelstrom_roar": {
+    "file": "maelstrom_roar.m4a",
+    "dur": 4.2,
+    "peak": -3,
+    "rms": -17.6,
+    "onset": 0.064,
+    "ch": 2
+  },
+  "skitter_attack": {
+    "file": "skitter_attack.m4a",
+    "dur": 0.4,
+    "peak": -6.1,
+    "rms": -31.5,
+    "onset": 0.017,
+    "ch": 1
+  },
+  "stalker_alert": {
+    "file": "stalker_alert.m4a",
+    "dur": 1.35,
+    "peak": -3,
+    "rms": -12.1,
+    "onset": 0.007,
+    "ch": 1
+  },
+  "stalker_death": {
+    "file": "stalker_death.m4a",
+    "dur": 1.6,
+    "peak": -3,
+    "rms": -15.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ui_hover": {
+    "file": "ui_hover.m4a",
+    "dur": 0.05,
+    "peak": -16,
+    "rms": -30.4,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ui_close": {
+    "file": "ui_close.m4a",
+    "dur": 0.35,
+    "peak": -12,
+    "rms": -24.7,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "swing1": {
+    "file": "swing1.m4a",
+    "dur": 0.5,
+    "peak": -3.1,
+    "rms": -16.9,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "swing2": {
+    "file": "swing2.m4a",
+    "dur": 0.5,
+    "peak": -2.9,
+    "rms": -17.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_hit1": {
+    "file": "mech_hit1.m4a",
+    "dur": 0.5,
+    "peak": -1,
+    "rms": -19,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_hit2": {
+    "file": "mech_hit2.m4a",
+    "dur": 0.5,
+    "peak": -1,
+    "rms": -20.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_hit3": {
+    "file": "mech_hit3.m4a",
+    "dur": 0.5,
+    "peak": -1.1,
+    "rms": -18.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_hit_heavy": {
+    "file": "mech_hit_heavy.m4a",
+    "dur": 0.95,
+    "peak": -1,
+    "rms": -19.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "chitin_crack1": {
+    "file": "chitin_crack1.m4a",
+    "dur": 0.35,
+    "peak": -2.9,
+    "rms": -20,
+    "onset": 0.004,
+    "ch": 1
+  },
+  "chitin_crack2": {
+    "file": "chitin_crack2.m4a",
+    "dur": 0.35,
+    "peak": -2.9,
+    "rms": -20.5,
+    "onset": 0.004,
+    "ch": 1
+  },
+  "cleave": {
+    "file": "cleave.m4a",
+    "dur": 1.25,
+    "peak": -1.1,
+    "rms": -20.5,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "dash": {
+    "file": "dash.m4a",
+    "dur": 0.6,
+    "peak": -4.1,
+    "rms": -17.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "hero_hurt1": {
+    "file": "hero_hurt1.m4a",
+    "dur": 0.75,
+    "peak": -1.5,
+    "rms": -17.1,
+    "onset": 0,
+    "ch": 1
+  },
+  "hero_hurt2": {
+    "file": "hero_hurt2.m4a",
+    "dur": 0.75,
+    "peak": -1.5,
+    "rms": -17.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "step1": {
+    "file": "step1.m4a",
+    "dur": 0.3,
+    "peak": -5,
+    "rms": -19.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "step2": {
+    "file": "step2.m4a",
+    "dur": 0.3,
+    "peak": -5,
+    "rms": -18,
+    "onset": 0.004,
+    "ch": 1
+  },
+  "step3": {
+    "file": "step3.m4a",
+    "dur": 0.291,
+    "peak": -7,
+    "rms": -26.3,
+    "onset": 0.005,
+    "ch": 1
+  },
+  "step4": {
+    "file": "step4.m4a",
+    "dur": 0.3,
+    "peak": -5,
+    "rms": -21.5,
+    "onset": 0.004,
+    "ch": 1
+  },
+  "star_gather": {
+    "file": "star_gather.m4a",
+    "dur": 0.81,
+    "peak": -4,
+    "rms": -17.4,
+    "onset": 0.105,
+    "ch": 1
+  },
+  "star_throw": {
+    "file": "star_throw.m4a",
+    "dur": 0.6,
+    "peak": -3.9,
+    "rms": -18.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "star_burst": {
+    "file": "star_burst.m4a",
+    "dur": 2.6,
+    "peak": -1.1,
+    "rms": -13,
+    "onset": 0.053,
+    "ch": 2,
+    "impact": 0.385
+  },
+  "sigil": {
+    "file": "sigil.m4a",
+    "dur": 2.3,
+    "peak": -2.1,
+    "rms": -16.9,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "shatter": {
+    "file": "shatter.m4a",
+    "dur": 1.2,
+    "peak": -2,
+    "rms": -20.1,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "aegis": {
+    "file": "aegis.m4a",
+    "dur": 1.8,
+    "peak": -2.1,
+    "rms": -19.6,
+    "onset": 0,
+    "ch": 2
+  },
+  "shock1": {
+    "file": "shock1.m4a",
+    "dur": 0.45,
+    "peak": -3,
+    "rms": -15.3,
+    "onset": 0,
+    "ch": 1
+  },
+  "shock2": {
+    "file": "shock2.m4a",
+    "dur": 0.55,
+    "peak": -3,
+    "rms": -14.8,
+    "onset": 0,
+    "ch": 1
+  },
+  "skybreak_launch": {
+    "file": "skybreak_launch.m4a",
+    "dur": 1.3,
+    "peak": -1.5,
+    "rms": -12.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "skybreak_fire1": {
+    "file": "skybreak_fire1.m4a",
+    "dur": 0.55,
+    "peak": -3,
+    "rms": -15.9,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "skybreak_fire2": {
+    "file": "skybreak_fire2.m4a",
+    "dur": 0.55,
+    "peak": -3,
+    "rms": -14.7,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "skybreak_dive": {
+    "file": "skybreak_dive.m4a",
+    "dur": 0.6,
+    "peak": -1.5,
+    "rms": -9.3,
+    "onset": 0.003,
+    "ch": 1,
+    "impact": 0.5
+  },
+  "faultline_slam": {
+    "file": "faultline_slam.m4a",
+    "dur": 0.95,
+    "peak": -1,
+    "rms": -13.9,
+    "onset": 0,
+    "ch": 1
+  },
+  "faultline_rip": {
+    "file": "faultline_rip.m4a",
+    "dur": 1.4,
+    "peak": -1.5,
+    "rms": -17.5,
+    "onset": 0,
+    "ch": 1
+  },
+  "brute_slam": {
+    "file": "brute_slam.m4a",
+    "dur": 1.1,
+    "peak": -1,
+    "rms": -14.9,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "singularity_hum": {
+    "file": "singularity_hum.m4a",
+    "dur": 4,
+    "peak": -3,
+    "rms": -17.4,
+    "onset": 0.05,
+    "ch": 2
+  },
+  "singularity_collapse": {
+    "file": "singularity_collapse.m4a",
+    "dur": 0.4,
+    "peak": -1.5,
+    "rms": -8.4,
+    "onset": 0.034,
+    "ch": 1,
+    "impact": 0.4
+  },
+  "singularity_nova": {
+    "file": "singularity_nova.m4a",
+    "dur": 2.6,
+    "peak": -1,
+    "rms": -14.4,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "tempest_call": {
+    "file": "tempest_call.m4a",
+    "dur": 1.5,
+    "peak": -2,
+    "rms": -14.2,
+    "onset": 0.08,
+    "ch": 1
+  },
+  "tempest_bolt1": {
+    "file": "tempest_bolt1.m4a",
+    "dur": 0.75,
+    "peak": -1,
+    "rms": -12.3,
+    "onset": 0,
+    "ch": 1
+  },
+  "tempest_bolt2": {
+    "file": "tempest_bolt2.m4a",
+    "dur": 0.75,
+    "peak": -1,
+    "rms": -13.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "tempest_bolt3": {
+    "file": "tempest_bolt3.m4a",
+    "dur": 0.75,
+    "peak": -1,
+    "rms": -12.1,
+    "onset": 0,
+    "ch": 1
+  },
+  "riftblade_slash1": {
+    "file": "riftblade_slash1.m4a",
+    "dur": 0.34,
+    "peak": -4,
+    "rms": -16.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "riftblade_slash2": {
+    "file": "riftblade_slash2.m4a",
+    "dur": 0.34,
+    "peak": -4,
+    "rms": -16.3,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "riftblade_slash3": {
+    "file": "riftblade_slash3.m4a",
+    "dur": 0.36,
+    "peak": -4,
+    "rms": -16.1,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "riftblade_sheathe": {
+    "file": "riftblade_sheathe.m4a",
+    "dur": 0.6,
+    "peak": -5,
+    "rms": -20.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "riftblade_burst": {
+    "file": "riftblade_burst.m4a",
+    "dur": 1.5,
+    "peak": -1.5,
+    "rms": -18.1,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "maelstrom_spin": {
+    "file": "maelstrom_spin.m4a",
+    "dur": 0.848,
+    "peak": -2.9,
+    "rms": -17.1,
+    "onset": 0.013,
+    "ch": 1
+  },
+  "maelstrom_burst": {
+    "file": "maelstrom_burst.m4a",
+    "dur": 1.5,
+    "peak": -1,
+    "rms": -14.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_attack": {
+    "file": "mech_attack.m4a",
+    "dur": 0.45,
+    "peak": -3.1,
+    "rms": -18.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mangle_attack": {
+    "file": "mangle_attack.m4a",
+    "dur": 1.25,
+    "peak": -3,
+    "rms": -16.5,
+    "onset": 0.007,
+    "ch": 1
+  },
+  "mangle_alert": {
+    "file": "mangle_alert.m4a",
+    "dur": 1.5,
+    "peak": -3,
+    "rms": -16.9,
+    "onset": 0.003,
+    "ch": 1
+  },
+  "mech_break1": {
+    "file": "mech_break1.m4a",
+    "dur": 1.2,
+    "peak": -1,
+    "rms": -18.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_break2": {
+    "file": "mech_break2.m4a",
+    "dur": 1.2,
+    "peak": -1,
+    "rms": -21.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "mech_explode1": {
+    "file": "mech_explode1.m4a",
+    "dur": 1.9,
+    "peak": -0.9,
+    "rms": -14,
+    "onset": 0,
+    "ch": 1
+  },
+  "mech_explode2": {
+    "file": "mech_explode2.m4a",
+    "dur": 1.8,
+    "peak": -3,
+    "rms": -20.4,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "giant_step1": {
+    "file": "giant_step1.m4a",
+    "dur": 0.6,
+    "peak": -3,
+    "rms": -21.9,
+    "onset": 0.002,
+    "ch": 1
+  },
+  "giant_step2": {
+    "file": "giant_step2.m4a",
+    "dur": 0.65,
+    "peak": -3,
+    "rms": -22.7,
+    "onset": 0.002,
+    "ch": 1
+  },
+  "stalker_attack": {
+    "file": "stalker_attack.m4a",
+    "dur": 0.65,
+    "peak": -3.1,
+    "rms": -16.5,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "medusa_attack": {
+    "file": "medusa_attack.m4a",
+    "dur": 1.5,
+    "peak": -3,
+    "rms": -19.6,
+    "onset": 0.167,
+    "ch": 1,
+    "impact": 0.6
+  },
+  "medusa_death": {
+    "file": "medusa_death.m4a",
+    "dur": 1.15,
+    "peak": -3,
+    "rms": -16.6,
+    "onset": 0,
+    "ch": 1
+  },
+  "ui_pick": {
+    "file": "ui_pick.m4a",
+    "dur": 0.16,
+    "peak": -12.1,
+    "rms": -29.1,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ui_open": {
+    "file": "ui_open.m4a",
+    "dur": 0.3,
+    "peak": -12,
+    "rms": -25.6,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ui_swap": {
+    "file": "ui_swap.m4a",
+    "dur": 0.45,
+    "peak": -11,
+    "rms": -26.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ui_deny": {
+    "file": "ui_deny.m4a",
+    "dur": 0.36,
+    "peak": -13,
+    "rms": -24.2,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ambience": {
+    "file": "ambience.m4a",
+    "dur": 21,
+    "peak": -13.7,
+    "rms": -28,
+    "onset": 0.002,
+    "ch": 2
+  },
+  "fray_ambience": {
+    "file": "fray_ambience.m4a",
+    "dur": 21,
+    "peak": -17.7,
+    "rms": -30,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "chain_bolt1": {
+    "file": "chain_bolt1.m4a",
+    "dur": 1.4,
+    "peak": -1,
+    "rms": -13.8,
+    "onset": 0,
+    "ch": 1
+  },
+  "chain_bolt2": {
+    "file": "chain_bolt2.m4a",
+    "dur": 1.4,
+    "peak": -1,
+    "rms": -12.3,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "chain_arc1": {
+    "file": "chain_arc1.m4a",
+    "dur": 0.5,
+    "peak": -2,
+    "rms": -17.5,
+    "onset": 0,
+    "ch": 1
+  },
+  "chain_arc2": {
+    "file": "chain_arc2.m4a",
+    "dur": 0.45,
+    "peak": -2,
+    "rms": -19.4,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "chain_call": {
+    "file": "chain_call.m4a",
+    "dur": 0.34,
+    "peak": -5,
+    "rms": -21.6,
+    "onset": 0.015,
+    "ch": 1
+  },
+  "chain_after": {
+    "file": "chain_after.m4a",
+    "dur": 1.1,
+    "peak": -7.9,
+    "rms": -22.7,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "warp_beam": {
+    "file": "warp_beam.m4a",
+    "dur": 7,
+    "peak": -4,
+    "rms": -22.9,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "warp_make": {
+    "file": "warp_make.m4a",
+    "dur": 3.906,
+    "peak": -6,
+    "rms": -17.3,
+    "onset": 0.205,
+    "ch": 2
+  },
+  "warp_lock": {
+    "file": "warp_lock.m4a",
+    "dur": 2.55,
+    "peak": -2,
+    "rms": -21.4,
+    "onset": 0.001,
+    "ch": 2
+  },
+  "ice_swing1": {
+    "file": "ice_swing1.m4a",
+    "dur": 0.85,
+    "peak": -3,
+    "rms": -20.9,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ice_swing2": {
+    "file": "ice_swing2.m4a",
+    "dur": 0.95,
+    "peak": -3,
+    "rms": -20.9,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ice_hit1": {
+    "file": "ice_hit1.m4a",
+    "dur": 1.2,
+    "peak": -0.9,
+    "rms": -18.7,
+    "onset": 0,
+    "ch": 1
+  },
+  "ice_hit2": {
+    "file": "ice_hit2.m4a",
+    "dur": 1.2,
+    "peak": -0.9,
+    "rms": -21,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "ice_grow": {
+    "file": "ice_grow.m4a",
+    "dur": 2,
+    "peak": -6,
+    "rms": -28,
+    "onset": 0.05,
+    "ch": 1
+  },
+  "ice_break": {
+    "file": "ice_break.m4a",
+    "dur": 2.2,
+    "peak": -2.1,
+    "rms": -23.8,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "plate_fall": {
+    "file": "plate_fall.m4a",
+    "dur": 0.9,
+    "peak": -1,
+    "rms": -19,
+    "onset": 0.004,
+    "ch": 1
+  },
+  "plate_rise": {
+    "file": "plate_rise.m4a",
+    "dur": 0.95,
+    "peak": -13,
+    "rms": -33.8,
+    "onset": 0.144,
+    "ch": 1
+  },
+  "fire_flare": {
+    "file": "fire_flare.m4a",
+    "dur": 2.4,
+    "peak": -3,
+    "rms": -20.3,
+    "onset": 0.001,
+    "ch": 1
+  },
+  "vigil_ambience": {
+    "file": "vigil_ambience.m4a",
+    "dur": 21,
+    "peak": -15.3,
+    "rms": -30,
+    "onset": 0,
+    "ch": 2
+  },
+  "vo_wake": {
+    "file": "vo_wake.m4a",
+    "dur": 4.484,
+    "peak": -2.8,
+    "rms": -20,
+    "onset": null,
+    "ch": 1,
+    "voice": {
+      "take": 2,
+      "text": "Turn back, knight. The watch is mine.",
+      "pitch_hz": 67
+    }
+  },
+  "vo_broken": {
+    "file": "vo_broken.m4a",
+    "dur": 2.863,
+    "peak": -3.8,
+    "rms": -20,
+    "onset": null,
+    "ch": 1,
+    "voice": {
+      "take": 1,
+      "text": "Then you will keep it with me.",
+      "pitch_hz": 71
+    }
+  },
+  "vo_unmade": {
+    "file": "vo_unmade.m4a",
+    "dur": 2.399,
+    "peak": -5.9,
+    "rms": -20,
+    "onset": null,
+    "ch": 1,
+    "voice": {
+      "take": 1,
+      "text": "The watch is yours.",
+      "pitch_hz": 70
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "vigil": {
+    "kind": "set",
+    "bpm": 72,
+    "files": {
+      "air": "vigil_air.m4a",
+      "tune": "vigil_tune.m4a",
+      "nave": "vigil_nave.m4a",
+      "tense": "vigil_tense.m4a",
+      "fight": "vigil_fight.m4a"
+    },
+    "bars": 16,
+    "period": 53.333333333333336,
+    "lead": 0.25,
+    "bar": 3.3333333333333335,
+    "join": 0.95,
+    "gain": -0.47,
+    "lufs": -19,
+    "peak": -4.2
+  },
+  "boss1": {
+    "kind": "set",
+    "bpm": 80,
+    "files": {
+      "low": "boss1_low.m4a",
+      "top": "boss1_top.m4a"
+    },
+    "bars": 16,
+    "period": 48,
+    "lead": 0.25,
+    "bar": 3,
+    "join": 0.86,
+    "gain": -1.493,
+    "lufs": -18.5,
+    "peak": -5.5
+  },
+  "boss2": {
+    "kind": "set",
+    "bpm": 80,
+    "files": {
+      "low": "boss2_low.m4a",
+      "top": "boss2_top.m4a"
+    },
+    "bars": 16,
+    "period": 48,
+    "lead": 0.25,
+    "bar": 3,
+    "join": 0.57,
+    "gain": -3.394,
+    "lufs": -17.5,
+    "peak": -5.4
+  },
+  "open": {
+    "kind": "cue",
+    "bpm": 72,
+    "files": {
+      "main": "open.m4a"
+    },
+    "dur": 14.475,
+    "end": 10.3999,
+    "marks": {
+      "dark": 0,
+      "make": 3.1,
+      "lock": 6.9
+    },
+    "then": "vigil",
+    "tail": "ring",
+    "gain": -0.795,
+    "lufs": -21.5,
+    "peak": -4.7
+  },
+  "wake": {
+    "kind": "cue",
+    "bpm": 80,
+    "files": {
+      "main": "wake.m4a"
+    },
+    "dur": 26.475,
+    "end": 24,
+    "marks": {
+      "hall": 0,
+      "opens": 9,
+      "arm": 12,
+      "sweep": 15,
+      "named": 18
+    },
+    "then": "boss1",
+    "tail": "cut",
+    "gain": -1.493,
+    "lufs": -18.3,
+    "peak": -4.4
+  },
+  "broken": {
+    "kind": "cue",
+    "bpm": 80,
+    "files": {
+      "main": "broken.m4a"
+    },
+    "dur": 21.775,
+    "end": 18.3997,
+    "marks": {
+      "kneel": 0,
+      "hit": 8.15,
+      "slam": 14.86
+    },
+    "then": "boss2",
+    "tail": "ring",
+    "gain": -3.394,
+    "lufs": -21.9,
+    "peak": -8.3
+  },
+  "unmade": {
+    "kind": "cue",
+    "bpm": 68.571,
+    "files": {
+      "main": "unmade.m4a"
+    },
+    "dur": 26.075,
+    "end": 24.5002,
+    "marks": {
+      "falls": 0,
+      "light": 7,
+      "left": 14
+    },
+    "then": "vigil",
+    "tail": "ring",
+    "gain": -0.795,
+    "lufs": -22.4,
+    "peak": -9.2
+  }
+}

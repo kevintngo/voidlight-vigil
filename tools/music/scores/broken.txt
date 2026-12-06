@@ -1,0 +1,71 @@
+title: The Vigil - Broken Open
+tempo: 80          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE SCENE AT HALF ITS HEALTH: 18.4 s in three sections, each at the tempo that puts its bar lines on the scene's blows.
+#
+#   kneel  3 bars at 88.34   0.00  it breaks and goes down on a knee: a stroke, and the strings fall (D, C, B flat, A)
+#                            2.72  thin while it speaks (3.9 to 6.8 s): a low D, one high A
+#                            6.79  (bar 3, beat 3) the arm goes up: kettledrum on A, cellos, a cymbal swelling
+#   hit    2 bars at 71.54   8.15  THE ICE GOES INTO THE FLOOR: one stroke of strings and drums (no brass, no cymbal:
+#                                  they were harsh on it), and short bows scatter down
+#                                  from the top as the frost crosses the hall
+#                           11.50  it comes up off the floor: the strings climb in open fifths (D, E, A), the horn under them
+#   slam   1 bar  at 67.80  14.86  it comes down: a stroke on an open A (no third in it), held, the kettledrum rolling up into boss2
+#   end                     18.40  boss2, bar 1
+#
+# cb, vc, sp, hn, timp and dr are boss2's own tracks and sit at boss2's seats.
+
+tracks:
+  hi   = violins role=pad
+  stv  = violins role=lead
+  stva = violas role=pad
+  pno  = piano role=keys
+  cb   = contrabass role=bass
+  vc   = cellos role=pad
+  sp   = spiccato role=colour
+  hn   = horn role=lead
+  timp = timpani role=drums
+  dr   = kit
+
+#mix room space=hall wet=1.1
+#mix track hi gain=2 lp=6000
+#mix track stv gain=0
+#mix track stva gain=5
+#mix track pno gain=-4
+#mix track cb gain=-2
+#mix track vc gain=2
+#mix track sp gain=4
+#mix track hn gain=-3
+#mix track timp gain=-3
+#mix track dr gain=3
+
+[kneel] bars=3 tempo=88.34 dyn=mf
+cb:   | f D2:4 | pp D2:4~ | D2:4 |
+vc:   | mf [D3 A3]:2 [D3 G3]:2 | r:4 | r:2 mp [D3 A3]:2 |
+stv:  | f D5:1 C5:1 Bb4:1 mp A4:1 | r:4 | r:4 |
+hi:   | r:4 | pp A5:4~ | A5:4 |
+pno:  | mf [D1 D2]:4 | r:4 | r:4 |
+timp: | ff D2:1 r:3 | r:4 | r:2 p A2:.25 A2 A2 A2 mf A2 A2 A2 A2 |
+dr.bassdrum: | X............... | ................ | ................ |
+
+[hit] bars=2 tempo=71.54 dyn=f
+cb:   | ff D2:4 | mf G1:2 A1:2 |
+vc:   | f [D3 A3]:1 r:3 | mp [D3 G3]:2 mf [E3 A3]:2 |
+stva: | f [D4 A4]:1 r:3 | mp [G4 D5]:2 mf [A4 E5]:2 |
+stv:  | f D5:1 r:3 | mp D5:2 mf E5:1 f A5:1 |
+sp:   | r:1 mf D6:.25 A5 F5 D5 A5 F5 D5 A4 F5 D5 A4 F4 | r:4 |
+hn:   | r:4 | mp G3:2 mf A3:2 |
+pno:  | mf [D1 D2]:4 | r:4 |
+timp: | ff D2:1 r:3 | r:2 mp A2:.25 A2 A2 A2 mf A2 A2 A2 A2 |
+dr.bassdrum: | X............... | ................ |
+
+[slam] bars=1 tempo=67.8 dyn=f
+cb:   | ff A1:4 |
+vc:   | f [E3 A3]:4 |
+stva: | f [A4 E5]:4 |
+stv:  | f A5:4 |
+hn:   | f A3:4 |
+pno:  | mf [A1 A2]:4 |
+timp: | ff A2:1 mf A2:.25 A2 A2 A2 A2 A2 A2 A2 f A2 A2 A2 A2 |
+dr.bassdrum: X...............
+dr.tom-low:  ........x.x.xxxx

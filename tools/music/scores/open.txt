@@ -1,0 +1,65 @@
+title: The Vigil - Arrival
+tempo: 72          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE ARRIVAL: 10.4 s in three bars, each at the tempo that puts its bar line on the scene.
+#
+#   dark  1 bar at 77.42   0.00  the foot of the mountain: a low D from nothing
+#                          0.97  (beat 2.25) the column of light comes down at 1.0: a high A and D, bowed and plucked
+#   make  1 bar at 63.16   3.10  the knight is made from the feet up: a harp climbing in sixteenths from its lowest
+#                                D to the top, the strings growing under it
+#   lock  1 bar at 68.571  6.90  the helm closes: one chord, open (D, A, E), horn, low piano, kettledrum
+#   end                   10.40  the Vigil's loop, bar 1, under what is still ringing
+#
+# bv, hi, tune and harp are the Vigil loop's own tracks and sit at its seats.
+
+tracks:
+  bv   = bowed vibraphone role=pad
+  hi   = violins role=pad
+  tune = cellos role=lead
+  harp = harp role=keys
+  vla  = violas role=pad
+  vc   = cellos role=pad
+  cb   = contrabass role=bass
+  hn   = horn role=pad
+  pno  = piano role=keys
+  timp = timpani role=drums
+
+#mix room space=hall wet=1.2
+#mix track bv gain=6.5
+#mix track hi gain=2.5 lp=6000
+#mix track tune gain=0
+#mix track harp gain=-5
+#mix track vla gain=6
+#mix track vc gain=6
+#mix track cb gain=0
+#mix env cb,vc 1:1=-16 2:1=0
+#mix track hn gain=5
+#mix track pno gain=0
+#mix track timp gain=-2
+
+[dark] bars=1 tempo=77.42 dyn=pp
+cb:   | pp D2:4 |
+vc:   | pp [D2 A2]:4 |
+bv:   | r:1.25 pp [A5 D6]:2.75 |
+hi:   | r:1.25 pp A5:2.75 |
+harp: | r:1.25 p [D6 A6]:2.75 |
+
+[make] bars=1 tempo=63.16 dyn=p
+harp: | p D2:.25 A2 D3 E3 F3 A3 D4 E4 mp F4 A4 D5 E5 mf F5 A5 D6 E6 |
+cb:   | p D2:4 |
+vc:   | p [D3 A3]:4 |
+vla:  | p [F4 A4]:4 |
+bv:   | pp [A5 D6]:4 |
+hi:   | pp A5:4 |
+
+[lock] bars=1 tempo=68.571 dyn=mf
+harp: | f [D2 A2 D3 E3 A3 D4]:4/ |
+hn:   | mf [D3 A3]:4 |
+pno:  | f [D1 D2]:4 |
+timp: | mf D2:4 |
+vc:   | mf [D3 A3]:4 |
+cb:   | mf D2:4 |
+vla:  | mp [E4 A4]:4 |
+hi:   | p [A5 D6]:4 |
+bv:   | p [A4 D5 E5]:4 |
+tune: | mp D4:4 |

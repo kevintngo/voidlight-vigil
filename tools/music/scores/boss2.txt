@@ -1,0 +1,123 @@
+title: The Vigil - The Instrument, Broken Open
+tempo: 80          meter: 4/4          key: D minor          space: hall          ending: strict          humanize: 0.5
+
+# THE INSTRUMENT, broken open: a loop of sixteen bars (48 s) in two layers. The same tempo as before, but the bows
+# are in sixteenths now and the drums gallop: it feels twice as fast.
+#
+#   ca  bars  1-4    Dm | Bb | Gm | A           the theme's answer (A, G, F: its second strain) from the top, in the violins
+#   cb  bars  5-8    Dm | F | Eb | A            then its rise (A, D, E, F), up through the flat second
+#   cc  bars  9-12   Bb | C | Dm | Dm/C         the climb: B flat, C, and the high D
+#   cd  bars 13-16   Bb | Gm | A | A            and two bars held on the dominant, the kettledrum rolling into the top
+#
+#   low   the ground: basses, plucked cellos in octaves, short bows in sixteenths, cellos holding, the rising cell
+#         in the trombone and horn, kettledrum, bass drum, floor tom and a frame drum at the gallop.
+#   top   as its health falls: the theme high in the violins with a horn an octave under, a second line of short
+#         bows, tom-toms and cymbal.
+#
+# broken.txt runs into this loop: its tracks that are also here sit at the same seats.
+
+tracks:
+  cb   = contrabass role=bass
+  pz   = cellos pizz role=bass
+  vc   = cellos role=pad
+  sp   = spiccato role=colour
+  tbn  = trombone role=lead
+  hn   = horn role=lead
+  timp = timpani role=drums
+  dr   = kit
+  vn   = violins role=lead
+  hn2  = horn role=lead
+  sp2  = spiccato role=colour
+  dr2  = kit
+
+#mix layer low = cb, pz, vc, sp, tbn, hn, timp, dr
+#mix layer top = vn, hn2, sp2, dr2
+#mix room space=hall wet=1.1
+#mix track cb gain=-2
+#mix track pz gain=-1
+#mix track vc gain=2
+#mix track sp gain=4
+#mix track tbn gain=-1
+#mix track hn gain=-3
+#mix track timp gain=-3
+#mix track dr gain=3
+#mix track vn gain=-1
+#mix track hn2 gain=-5
+#mix track sp2 gain=3 pan=0.3
+#mix track dr2 gain=4
+
+[ca] bars=4 dyn=f
+chords: Dm | Bb | Gm | A
+cb:   bass roots
+pz:   bass octaves
+vc:   | mf [D3 A3]:4 | [D3 F3]:4 | [D3 G3]:4 | [E3 A3]:4 |
+sp:   motif "1 1 5 1 3 1 5 1 8 1 5 1 3 1 5 1" 16
+tbn:  | mf A2:1 D3:1 E3:1 F3:1 | D3:2 F3:2 | G3:1 Bb3:1 D4:2 | C#4:2 A3:2 |
+hn:   | mf A2:1 D3:1 E3:1 F3:1 | D3:2 F3:2 | G3:1 Bb3:1 D4:2 | C#4:2 A3:2 |
+timp: | f D2:1 r:1.5 D2:.5 D2:1 | Bb2:1 r:1.5 Bb2:.5 Bb2:1 | G2:1 r:1.5 G2:.5 G2:1 | A2:1 r:1 A2:.5 A2 A2 A2 |
+dr.bassdrum:  X.....x.x.......
+dr.tom-low:   ....x.......x.xx
+dr.framedrum: o.oxo.oxo.oxo.ox
+vn:   | f A5:2.5 G5:.5 F5:1 | G5:2 F5:1 D5:1 | Bb5:2.5 A5:.5 G5:1 | A5:2 E5:2 |
+hn2:  | f A4:2.5 G4:.5 F4:1 | G4:2 F4:1 D4:1 | Bb4:2.5 A4:.5 G4:1 | A4:2 E4:2 |
+sp2:  motif "5 8 5 3 5 8 5 3" 16
+dr2.tom:    | ........x.x..... | ............x.xx | ........x.x..... | ....x.x.xxxxxxxx |
+dr2.cymbal: | x............... | ................ | ................ | ................ |
+dr2.swell:  | ................ | ................ | ................ | ...............x |
+
+[cb] bars=4 dyn=f
+chords: Dm | F | Eb | A
+cb:   bass roots
+pz:   bass octaves
+vc:   | mf [D3 A3]:4 | [C3 F3]:4 | [Eb3 G3]:4 | [C#3 E3]:4 |
+sp:   motif "1 1 5 1 3 1 5 1 8 1 5 1 3 1 5 1" 16
+tbn:  | mf A2:1 D3:1 E3:1 F3:1 | A3:2 F3:2 | G3:2 Eb3:2 | E3:2 C#3:2 |
+hn:   | mf A2:1 D3:1 E3:1 F3:1 | A3:2 F3:2 | G3:2 Eb3:2 | E3:2 C#3:2 |
+timp: | f D2:1 r:1.5 D2:.5 D2:1 | F2:1 r:1.5 F2:.5 F2:1 | Eb2:1 r:1.5 Eb2:.5 Eb2:1 | A2:1 r:1 A2:.5 A2 A2 A2 |
+dr.bassdrum:  X.....x.x.......
+dr.tom-low:   ....x.......x.xx
+dr.framedrum: o.oxo.oxo.oxo.ox
+vn:   | f r:1 A4:1 D5:1 E5:1 | F5:2.5 E5:.5 C5:1 | Eb5:2 G5:2 | E5:3 C#5:1 |
+hn2:  | f r:1 A3:1 D4:1 E4:1 | F4:2.5 E4:.5 C4:1 | Eb4:2 G4:2 | E4:3 C#4:1 |
+sp2:  motif "5 8 5 3 5 8 5 3" 16
+dr2.tom:    | ........x.x..... | ............x.xx | ........x.x..... | ....x.x.xxxxxxxx |
+dr2.cymbal: | x............... | ................ | ................ | ................ |
+dr2.swell:  | ................ | ................ | ................ | ...............x |
+
+[cc] bars=4 dyn=f
+chords: Bb | C | Dm | Dm/C
+cb:   bass roots
+pz:   bass octaves
+vc:   | mf [D3 F3]:4 | [C3 E3]:4 | [D3 A3]:4 | [D3 A3]:4 |
+sp:   motif "1 1 5 1 3 1 5 1 8 1 5 1 3 1 5 1" 16
+tbn:  | f r:1 F3:1 Bb3:1 D4:1 | E4:2 C4:2 | D4:3 A3:1 | F3:2 E3:2 |
+hn:   | f r:1 F3:1 Bb3:1 D4:1 | E4:2 C4:2 | D4:3 A3:1 | F3:2 E3:2 |
+timp: | f Bb2:1 r:1.5 Bb2:.5 Bb2:1 | C3:1 r:1.5 C3:.5 C3:1 | D2:1 r:1.5 D2:.5 D2:1 | C3:1 r:1.5 C3:.5 C3:1 |
+dr.bassdrum:  X.....x.x.......
+dr.tom-low:   ....x.......x.xx
+dr.framedrum: o.oxo.oxo.oxo.ox
+vn:   | f D5:1 F5:1 Bb5:2 | C6:2 G5:1 E5:1 | D6:3 A5:1 | A5:2 F5:2 |
+hn2:  | f D4:1 F4:1 Bb4:2 | C5:2 G4:1 E4:1 | D5:3 A4:1 | A4:2 F4:2 |
+sp2:  motif "5 8 5 3 5 8 5 3" 16
+dr2.tom:    | ........x.x..... | ............x.xx | ........x.x..... | ....x.x.xxxxxxxx |
+dr2.cymbal: | x............... | ................ | ................ | ................ |
+dr2.swell:  | ................ | ................ | ................ | ...............x |
+
+[cd] bars=4 dyn=f
+chords: Bb | Gm | A | A
+cb:   bass roots
+pz:   bass octaves
+vc:   | mf [D3 F3]:4 | [D3 G3]:4 | [E3 A3]:4 | [C#3 E3]:4 |
+sp:   motif "1 1 5 1 3 1 5 1 8 1 5 1 3 1 5 1" 16
+tbn:  | mf D3:2 F3:2 | G3:2 Bb3:2 | A3:4~ | A3:2 r:2 |
+hn:   | mf D3:2 F3:2 | G3:2 Bb3:2 | A3:4~ | A3:2 r:2 |
+timp: | f Bb2:1 r:1.5 Bb2:.5 Bb2:1 | G2:1 r:1.5 G2:.5 G2:1 | A2:1 r:1 A2:1 r:1 | mf A2:.5 A2 A2 A2 f A2:.25 A2 A2 A2 A2 A2 A2 A2 |
+dr.bassdrum:  X.....x.x.......
+dr.tom-low:   ....x.......x.xx
+dr.framedrum: o.oxo.oxo.oxo.ox
+vn:   | f D5:1 F5:1 Bb5:2 | D6:2 Bb5:2 | A5:4~ | A5:2 r:2 |
+hn2:  | f D4:1 F4:1 Bb4:2 | D5:2 Bb4:2 | A4:4~ | A4:2 r:2 |
+sp2:  motif "5 8 5 3 5 8 5 3" 16
+dr2.tom:    | ........x.x..... | ............x.xx | ........x.x..... | ....x.x.xxxxxxxx |
+dr2.cymbal: | x............... | ................ | ................ | ................ |
+dr2.swell:  | ................ | ................ | ................ | ...............x |
