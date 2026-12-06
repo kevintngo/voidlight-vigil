@@ -188,7 +188,7 @@ const TAKES = [
   { name: 'med_zap_p', dur: 1.0, inf: 0.5, text: 'An electromagnetic coil charging with a throbbing hum for half a second and then discharging in one heavy thunderous electric arc, full-bodied, cinematic game sound effect' },
   { name: 'med_zap_q', dur: 1.0, inf: 0.5, text: 'An electromagnetic coil charging with a throbbing hum for half a second and then discharging in one heavy thunderous electric arc, full-bodied, cinematic game sound effect' },
   { name: 'mech_explode2_p', dur: 2.0, inf: 0.5, text: 'Machine exploding, sharp fiery blast with a deep boom, shrapnel and metal debris flying and raining down on stone, cinematic' },
-  // --- the Vigil: lightning that lands like weather, the knight's arrival down a column of light, the Instrument's ice,
+  // --- the Vigil: lightning that lands like weather, the knight's arrival down a column of light, the keeper's ice,
   // a body in plate thrown down and getting up, the great fires, and the air on the mountain ---
   { name: 'chain_crack_a', dur: 1.6, inf: 0.5, text: 'A lightning bolt striking a few metres away, an instant violent tearing crack and a huge thunderclap with a deep punch, a short rolling tail, powerful, dry, cinematic game sound effect' },
   { name: 'chain_crack_b', dur: 1.6, inf: 0.5, text: 'Close lightning strike, a hard bright snap of high voltage and an immediate heavy thunder boom that shakes the chest, short rumbling decay, powerful, cinematic' },
@@ -802,7 +802,7 @@ const FINALS = {
     { from: 'star_dust', start: 0.4, end: 2.2, at: 0.05, gain: -14 },
     { from: 'warp_out', start: 0, end: 2.3, at: 0.25, gain: -8, fadeIn: 0.1 }] },
 
-  // the Instrument's ice. The arm through the air: the take slowed to the size of the thing, the greatsword's rush under it
+  // the keeper's ice. The arm through the air: the take slowed to the size of the thing, the greatsword's rush under it
   ice_swing1: { ch: 1, peak: -3, hp: 40, len: 0.85, fadeOut: 0.25, eq: [['hi', 6500, -3]], layers: [
     { from: 'ice_swing_a', start: 0, end: 0.8, speed: 0.72 },
     { from: 'swing3_b', start: 0, end: 0.9, speed: 0.8, gain: -3 }] },

@@ -41,7 +41,7 @@ const DESK: Record<string, [gain: number, wet: number, gap?: number, duck?: numb
   chitin_crack: [0.32, 0.15, 0.5],
   // the interface is in the player's hands, not in the world: dry, and under everything
   ui_hover: [0.15, 0, 0.09, 0, 0.06], ui_pick: [0.3, 0], ui_open: [0.3, 0], ui_close: [0.3, 0], ui_swap: [0.3, 0], ui_deny: [0.22, 0],
-  // the Vigil: the knight's arrival, the Instrument's ice, a body in plate going down, the great fires
+  // the Vigil: the knight's arrival, the keeper's ice, a body in plate going down, the great fires
   warp_beam: [0.8, 0.3], warp_make: [0.6, 0.3], warp_lock: [0.95, 0.35, 0, 3],
   ice_swing: [0.6, 0.15, 0.2, 0, 0.05], ice_hit: [0.85, 0.3, 0.1, 0, 0.05], ice_grow: [0.7, 0.3, 0.3], ice_break: [0.9, 0.3],
   plate_fall: [0.7, 0.18], plate_rise: [0.5, 0.15], fire_flare: [0.7, 0.3, 0.2],

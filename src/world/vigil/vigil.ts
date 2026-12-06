@@ -17,15 +17,14 @@ import { GRADEU, OUTU, RESU, VOLU } from '../../engine/post/shaders';
 import { GLSL_ROOF, LENS, ROOF, STORM, uBlight, uRes, uTime } from '../../engine/uniforms';
 import { camera } from '../../engine/view';
 import { Foes, type SpawnTable } from '../../foes/foes';
-import { Instrument } from '../../boss/boss';
-import { instrumentReady, loadInstrument } from '../../boss/rig';
+import { Keeper } from '../../boss/boss';
+import { keeperReady, loadKeeper } from '../../boss/rig';
 import { Music } from '../../audio/music';
 import { Sound } from '../../audio/sound';
-import { chill, instrumentBroken, instrumentUnmade, instrumentWakes } from '../../boss/scenes';
+import { chill, keeperBroken, keeperUnmade, keeperWakes } from '../../boss/scenes';
 import { Cine } from '../../cine/cine';
+import { RESCUE, Rescue, rescue, rescueIdle, rescueWarm } from '../../cine/rescue';
 import { FoeBar } from '../../ui/foe';
-import { Hud } from '../../ui/hud';
-import { Input } from '../../core/input';
 import { BLADE, type Hero } from '../../hero/hero';
 import { B } from '../builder';
 import { Land } from '../land';
@@ -273,7 +272,7 @@ const ownFire: Patch = {
     reflectedLight.directDiffuse /= 1. + ofD*4.; reflectedLight.directSpecular /= 1. + ofS*5.; }`,
 };
 const OWNFIRE = ['torch_post', 'torch_stand'];
-const ICY = ['ice_spikes', 'ice_spire', 'frozen_fall', 'ice_block_a', 'ice_shards', 'boss_ice'];
+const ICY = ['ice_spikes', 'ice_spire', 'frozen_fall', 'ice_block_a', 'ice_shards', 'keeper_sword', 'keeper_plume'];
 
 /**
  * How open the eye stands out of doors, and the air there. It is a night of fine snow in the air: `FOG` is how much
@@ -287,57 +286,41 @@ let indoors = 0;
 const _fr = new Frustum(), _pm = new Matrix4();
 /** Every frame while the Vigil is played. */
 /** What the round hall keeps (null where its files did not come). */
-export let KEPT: Instrument | null = null;
+export let KEPT: Keeper | null = null;
 /** Its scenes are played (?cine=0: they are not, and what each would leave is simply so). */
 /** How much of the moon shows in the hall's air (shaders.ts, uShaftB). */
 const SHAFT_HALL = 1.7;
 const SCENES = new URLSearchParams(location.search).get('cine') !== '0';
 let keptNav: NavField | null = null, keptFor: Hero | null = null;
-/** It has been broken open once already (that scene is played once); the knight fell to it, and it waits to be fought again. */
-let brokenOnce = false, again = false;
+/** She has been broken open once already (that scene is played once). */
+let brokenOnce = false;
 /** The hall's keeper: it sleeps until the knight is well into the hall, and its three scenes are played as they fall due. */
 function keep(dt: number, hero: Hero): void {
   const b = KEPT, nav = keptNav;
   if (!b || !nav) return;
   if (!keptFor) {
     keptFor = hero;
-    b.onHalf = () => { if (SCENES && !brokenOnce) { brokenOnce = true; Cine.play(instrumentBroken(b, hero, nav, HALL)); } else { b.star = b.starTo = 1.7; b.fight(); chill(); } };
-    b.onEnd = () => { if (SCENES) Cine.play(instrumentUnmade(b, hero, nav, HALL)); else { b.plant(); b.finish(); FoeBar.foe = null; Show.rest(); } };
+    b.onHalf = () => { if (SCENES && !brokenOnce) { brokenOnce = true; Cine.play(keeperBroken(b, hero, nav, HALL)); } else { b.star = b.starTo = 1.7; b.fight(); chill(); } };
+    b.onEnd = () => { if (SCENES) Cine.play(keeperUnmade(b, hero, nav, HALL)); else { b.plant(2.2, true); b.finish(); FoeBar.foe = null; Show.rest(); } };
   }
   b.step(dt, hero);
-  if ((b.state !== 'asleep' && !again) || Cine.on || hero.absent || hero.dead) return;
+  if (b.state !== 'asleep' || Cine.on || hero.absent || hero.dead) return;
   // (he has come down the steps and through the arch: the scene has him walk in from there)
   if (hero.z > HALL.z + HALL.r - 2.5 || Math.hypot(hero.x - HALL.x, hero.z - HALL.z) > HALL.r) return;
-  // (come back after falling to it: it is where it was left, and there is nothing more to be said)
-  if (again) { again = false; b.fight(0.8); FoeBar.foe = b; return; }
-  if (SCENES) Cine.play(instrumentWakes(b, hero, nav, HALL));
+  if (SCENES) Cine.play(keeperWakes(b, hero, nav, HALL));
   else { b.star = b.starTo = 1; b.fight(); FoeBar.foe = b; }
 }
 /**
- * The knight has fallen: the picture goes down over them, and they stand again, whole, where they last stood clear of
- * a fight (fallen to the hall's keeper: in the nave, at the head of the steps down to it; and it is whole again too).
- * Seconds: how long they lie before the picture starts down, how long it takes, and how long it takes to come back.
+ * The knight has fallen: they cannot lose. The fall is left in the play camera a moment, and then they are given back
+ * where they lie (cine/rescue.ts: the lamp, the voice, the carton), whole, with the fight where it was: what felled
+ * them has kept what they had taken from it.
  */
-const FELL = { lie: 2.3, down: 1.3, up: 1.4 };
-const SAFE = { x: START.x, z: START.z, yaw: Math.PI, t: 0 };
-let rising = 0;
-function fallen(dt: number, hero: Hero): void {
-  if (!hero.souls) return;
-  if (hero.dead) {
-    const t = hero.deadFor;
-    // (whoever killed them leaves off)
-    if (t < 0.2) for (const f of Foes.list) if ((f as unknown) !== KEPT) { f.hold = true; if (f.state === 'chase' || f.state === 'alert') f.state = 'idle'; }
-    Hud.dark((t - FELL.lie) / FELL.down);
-    if (t < FELL.lie + FELL.down + 0.25) return;
-    const b = KEPT;
-    if (b && b.alive) {
-      b.reset(HALL.x, HALL.z + 4.5, 0); again = true; FoeBar.foe = null; Show.rest();
-      hero.revive(HALL.x, GATE.z1 + 4, Math.PI);
-    } else hero.revive(SAFE.x, SAFE.z, SAFE.yaw);
-    for (const f of Foes.list) if ((f as unknown) !== KEPT) f.hold = false;
-    Input.yaw = hero.yaw; Input.pitch = 0.1; rising = FELL.up;
-  } else if (rising > 0) { rising = Math.max(0, rising - dt); Hud.dark(rising / FELL.up); }
-  else if (!hero.fight && hero.state === 'free' && !hero.air && !Cine.on && (SAFE.t -= dt) <= 0) { SAFE.t = 0.5; SAFE.x = hero.x; SAFE.z = hero.z; SAFE.yaw = hero.yaw; }
+let rescues = 0;
+function fallen(hero: Hero): void {
+  if (!hero.souls || !hero.dead || Cine.on || hero.deadFor < RESCUE.wait) return;
+  const b = KEPT;
+  if (!keptNav) return;
+  Cine.play(rescue(hero, keptNav, b && b.alive && b.state !== 'asleep' && b.state !== 'scene' ? b : null, rescues++));
 }
 /**
  * The score follows the knight (audio/music.ts plays it). The mountain's sixteen bars are a cold air with its tune on
@@ -378,7 +361,7 @@ function score(dt: number, hero: Hero): void {
 export function updateVigil(dt: number, hero: Hero): void {
   Snow.update(dt);
   keep(dt, hero);
-  fallen(dt, hero);
+  rescueIdle(); fallen(hero);
   score(dt, hero);
   Show.update(dt);
   // what stands in the valley and the sky is drawn only while it is in view (the far end of the eye's box is no bound on it)
@@ -405,7 +388,10 @@ export function updateVigil(dt: number, hero: Hero): void {
   // the eye opens as it goes in out of the moonlight, and the air indoors holds what light comes through the windows
   const inn = hero.z < FACE.z1 - 2 ? 1 : hero.z < FACE.z1 + 10 ? (FACE.z1 + 10 - hero.z) / 12 : 0;
   indoors = damp(indoors, inn, 1.6, dt);
-  GRADEU.uExposure.value = EXPO + 0.95 * indoors + Show.now.open;
+  // (the rescue darkens the place, out of doors by more: there is more light there to lose; and its lamp is told how
+  // much less the eye is taking in than it would in the hall)
+  const eye = EXPO + 0.95 * indoors + Show.now.open, dim = Rescue.dim < 1 ? Math.pow(Rescue.dim, 1.5 - 0.5 * indoors) : 1;
+  GRADEU.uExposure.value = eye * dim; Rescue.gain = (EXPO + 0.95) * Rescue.dim / (eye * dim);
   // (out of doors the haze comes up the valley in banks and thins again, and the wind takes more snow off the ground in its gusts)
   const out = 1 - indoors, gust = Math.max(Show.now.gust, Math.min(1, Math.max(0, (Storm.gust - 0.7) / 0.8)));
   VOLU.uFog.value = FOG * (0.8 + 0.4 * vnoise(t * 0.05, 5.1)) * out + FOG_IN * indoors; VOLU.uFogY.value = hero.y + FOG_TOP * out + 80 * indoors;
@@ -489,7 +475,7 @@ export function* buildVigil(): Generator<{ p: number }, LevelResult> {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   // (what the hall keeps is fetched while the mountain is built)
   let kept = false;
-  loadInstrument(aniso).then(() => { kept = true; }, (e) => { console.error(e); kept = true; });
+  loadKeeper(aniso).then(() => { kept = true; }, (e) => { console.error(e); kept = true; });
   const gen = buildGround(B.group, aniso);
   let step = gen.next();
   while (!step.done) { yield { p: 0.05 + 0.5 * step.value }; step = gen.next(); }
@@ -522,7 +508,8 @@ export function* buildVigil(): Generator<{ p: number }, LevelResult> {
   const batch = B.end();
   // ---- and what kneels in the middle of the hall, facing the way in
   while (!kept) yield { p: 0.99 };
-  if (instrumentReady() && ASSETS.boss_ice) { KEPT = new Instrument(HALL.x, HALL.z, 0, nav); keptNav = nav; if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__boss = KEPT; }
+  keptNav = nav; rescueWarm();
+  if (keeperReady() && ASSETS.keeper_sword && ASSETS.keeper_plume && ASSETS.ice_spikes) { KEPT = new Keeper(HALL.x, HALL.z, 0, nav); if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__boss = KEPT; }
   console.info(`[vigil] ground ${step.value} tris, masonry ${shell} tris, ${props} models, batch ${batch} tris`);
   yield { p: 1 };
   return { nav, start: { x: START.x, z: START.z, yaw: Math.PI } };

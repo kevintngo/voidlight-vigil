@@ -498,6 +498,15 @@ export class Hero {
     this.aimAt = Math.atan2(-dx, -dz); this.px = dx * push; this.pz = dz * push; this.vx = this.vz = 0;
     this.trail.clear(); this.edgeSet = false;
   }
+  /** Whole again where they lie, and getting up from there (the place decides when): the fight goes on where it was. */
+  raise(): void {
+    this.hp = this.hpMax; this.state = 'getup'; this.st = 0; this.clip = null; this.deadFor = 0; this.sore = 99; this.px = this.pz = 0; this.vx = this.vz = 0;
+    Sound.at('plate_rise', this.x, this.z, 1, R(0.95, 1.05), 0.1);
+  }
+  /** Nothing can hurt them for this long from now (s). */
+  spare(secs: number): void { this.iframes = Math.max(this.iframes, secs); }
+  /** Where a joint of the knight is in the world (hips, chest, head, a foot...); false if they have no such joint. */
+  joint(name: string, out: Vector3): boolean { const j = this.b[name]; if (!j) return false; j.getWorldPosition(out); return true; }
   /** Alive again and whole, standing at a spot (the place decides where, and when). */
   revive(x: number, z: number, yaw: number): void {
     this.hp = this.hpMax; this.state = 'free'; this.st = 0; this.clip = null; this.deadFor = 0; this.sore = 99; this.iframes = 1; this.px = this.pz = 0;

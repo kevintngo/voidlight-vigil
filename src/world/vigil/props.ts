@@ -40,7 +40,7 @@ export const VIGIL_MODELS = (
   + 'frozen_fall nave_column knight_alcove tomb_effigy nave_window sanctum_gate great_brazier '
   + 'sanctum_pillar_foot sanctum_pillar_drum sanctum_pillar_niche sanctum_pillar_crown sanctum_bay_door sanctum_bay_gallery sanctum_portal starship_wreck fallen_titan ring_gate watchtower sky_island_a sky_island_b sky_monolith waymark_sword votive_cairn hull_bow hull_rib '
   + 'star_chandelier astrolabe sky_ark frost_tree_a frost_tree_b dead_tree '
-  + 'frost_rock_d frost_rock_e snow_boulder scree_stones snow_pine_a snow_pine_b fallen_log frost_shrub snow_tussock ice_block_a ice_shards sword_grave_b spear_stand shield_cairn fallen_colossus boss_ice'
+  + 'frost_rock_d frost_rock_e snow_boulder scree_stones snow_pine_a snow_pine_b fallen_log frost_shrub snow_tussock ice_block_a ice_shards sword_grave_b spear_stand shield_cairn fallen_colossus keeper_sword keeper_plume'
 ).split(' ');
 
 /** Every fire: where its foot stands (x, y, z), its size, and which kind it is (fire.ts: 0 a torch indoors, 1 a great bowl, 2 a torch out of doors). */

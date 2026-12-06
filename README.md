@@ -33,7 +33,13 @@ and blows off the ridges, fires burn in iron bowls, a glacier comes down across 
 stands a far range, and things hang in the sky and drift. It is built in `src/world/vigil/` from Tripo H3.5 models.
 
 **What keeps it.** The Wardens, five kinds of machine that stood in the snow (`src/foes/wardens.ts`), and in the hall at
-the end of the road the Instrument (`src/boss/`): six and a half metres of plate with an arm of ice.
+the end of the road Ondine, Keeper of the Vigil (`src/boss/`): Evensong's Cantor remade for this place with Tripo
+H3.5, in blued plate and brass under a white mask, with a greatsword of ice and wings of ice blades that open when she
+is broken to half. Her fight is Evensong's, move for move.
+
+**Falling.** The knight cannot lose. As in Evensong, the place goes dark, a stage lamp clunks on over her, a voice
+nobody sees says one of two things, and a carton of fries comes down the beam: she gets up where she fell, whole, and
+the fight goes on where it was (`src/cine/rescue.ts`).
 
 **The knight.** Mira. She was modelled with Tripo H3.5 from four drawn views; her gauntlets were made on their own and
 fitted to her wrists, so her fingers are jointed (`src/hero/hands.ts`), and the strips of her tabard that hang free are
@@ -45,8 +51,9 @@ swung as cloth (`src/hero/cloth.ts`).
 VCSL, Versilian Studios) by `node tools/music/build.mjs`, which needs the serenade renderer beside this folder (see
 `tools/music/desk.mjs`). The mountain's sixteen bars are cut into layers that the game fades as the knight goes: an air
 and a tune on the road, low strings under the roof, a pulse when a Warden has seen her, drums when it is on her. The
-Instrument has two loops of its own and a cue for each of its scenes (`src/audio/music.ts`). The effects and the three
-spoken lines were made with ElevenLabs (`tools/sfx.mjs`, `tools/voice.mjs`).
+keeper has two loops of her own and a cue for each of her scenes (`src/audio/music.ts`). The effects and her three
+spoken lines were made with ElevenLabs (`tools/sfx.mjs`, `tools/voice.mjs`); the rescue's lamp, its voice and its heal
+are Evensong's own recordings.
 
 ## Build and host
 
@@ -68,7 +75,7 @@ SITE_URL=https://example.com npm run build
 
 ## Layout
 
-- `src/` the game. `src/world/vigil/` is the place; `src/foes/` the Wardens; `src/boss/` the Instrument and its scenes; `src/cine/` the scene player; `src/spells/` and `src/vfx/` the effects; `src/audio/` sound and music; `src/ui/touch.ts` the phone controls.
+- `src/` the game. `src/world/vigil/` is the place; `src/foes/` the Wardens; `src/boss/` Ondine and her scenes; `src/cine/` the scene player and the rescue; `src/spells/` and `src/vfx/` the effects; `src/audio/` sound and music; `src/ui/touch.ts` the phone controls.
 - `public/assets/` what the game loads: models, textures, sounds, music, icons.
 - `tools/` the scripts that made those assets (`tools/assets.mjs` and `tools/fal.mjs`: concept image to 3D model; `tools/wardens.mjs` and `tools/blender/`: bodies, rigs and motion capture; `tools/sfx.mjs` and `tools/voice.mjs`: sound effects and spoken lines; `tools/music/`: the score, written as text and played on CC0 instrument samples).
 - `src/dev/` development only: `?view=id,id` stands chosen models on a bare deck.

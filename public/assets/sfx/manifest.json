@@ -813,41 +813,81 @@
   },
   "vo_wake": {
     "file": "vo_wake.m4a",
-    "dur": 4.484,
-    "peak": -2.8,
+    "dur": 3.586,
+    "peak": -3.4,
     "rms": -20,
     "onset": null,
     "ch": 1,
     "voice": {
-      "take": 2,
+      "take": 1,
       "text": "Turn back, knight. The watch is mine.",
-      "pitch_hz": 67
+      "pitch_hz": 144
     }
   },
   "vo_broken": {
     "file": "vo_broken.m4a",
-    "dur": 2.863,
-    "peak": -3.8,
+    "dur": 2.33,
+    "peak": -5.5,
     "rms": -20,
     "onset": null,
     "ch": 1,
     "voice": {
       "take": 1,
       "text": "Then you will keep it with me.",
-      "pitch_hz": 71
+      "pitch_hz": 152
     }
   },
   "vo_unmade": {
     "file": "vo_unmade.m4a",
-    "dur": 2.399,
-    "peak": -5.9,
+    "dur": 2.156,
+    "peak": -4.4,
     "rms": -20,
     "onset": null,
     "ch": 1,
     "voice": {
       "take": 1,
       "text": "The watch is yours.",
-      "pitch_hz": 70
+      "pitch_hz": 154
     }
+  },
+  "spot_on": {
+    "file": "spot_on.m4a",
+    "dur": 0.54,
+    "peak": -1.7,
+    "rms": -19.1,
+    "onset": 0.021,
+    "ch": 1
+  },
+  "spot_off": {
+    "file": "spot_off.m4a",
+    "dur": 0.51,
+    "peak": -2.5,
+    "rms": -22.4,
+    "onset": 0.023,
+    "ch": 1
+  },
+  "rescue_heal": {
+    "file": "rescue_heal.m4a",
+    "dur": 1.96,
+    "peak": -1.9,
+    "rms": -17.5,
+    "onset": 0.002,
+    "ch": 1
+  },
+  "vo_save": {
+    "file": "vo_save.m4a",
+    "dur": 5.53,
+    "peak": -2.4,
+    "rms": -15.9,
+    "onset": 0.062,
+    "ch": 2
+  },
+  "vo_fries": {
+    "file": "vo_fries.m4a",
+    "dur": 6.36,
+    "peak": -2.2,
+    "rms": -20.5,
+    "onset": 0.082,
+    "ch": 2
   }
 }

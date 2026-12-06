@@ -21,17 +21,18 @@ const RAW = join(REPO, 'art', 'voice-raw'), OUT = join(REPO, 'public', 'assets',
 // (estimates for the ledger: fal lists the speech model by the thousand characters and the transcription by the minute)
 const USD_PER_KCHAR = 0.1, USD_PER_HEARING = 0.01;
 
-// Who speaks. The Instrument is a made thing three times a man's height that has kept one hall for longer than the
-// hall has had a roof: the lowest steady voice the model has, played slow.
+// Who speaks. Ondine, the hall's keeper, is Evensong's Cantor remade for this place, and has her voice: a low, dark,
+// unhurried woman's (the one Evensong cast after measuring three), held steady, said a little slow and played a
+// little slow, as a tape is: lower and larger, as she is.
 const SPEAKERS = {
-  instrument: { voice: 'Brian', settings: { stability: 0.65, similarity_boost: 0.75 }, semis: -2.4 },
+  ondine: { voice: 'Lily', settings: { stability: 0.7, similarity_boost: 0.75, style: 0.05, speed: 0.86 }, semis: -1.2 },
 };
 // The words, and the direction the model performs and does not read. One line to a scene, each as short as it can be
 // said (after Evensong's: an order and a reason; what follows from it; and the letting go).
 const LINES = {
-  vo_wake: { who: 'instrument', text: 'Turn back, knight. The watch is mine.', direction: '[very deep, slow, hollow, ancient, calm]' },
-  vo_broken: { who: 'instrument', text: 'Then you will keep it with me.', direction: '[very deep, slow, cold, quiet menace]' },
-  vo_unmade: { who: 'instrument', text: 'The watch is yours.', direction: '[very deep, slow, tired, relieved, almost a whisper]' },
+  vo_wake: { who: 'ondine', text: 'Turn back, knight. The watch is mine.', direction: '[low, calm, unhurried, quiet authority]' },
+  vo_broken: { who: 'ondine', text: 'Then you will keep it with me.', direction: '[low, calm, cold, measured]' },
+  vo_unmade: { who: 'ondine', text: 'The watch is yours.', direction: '[low, quiet, calm, slow]' },
 };
 /** The level speech is packed at (dB, the mean of what is voiced), and the most any sample may stand at. */
 const SPEECH_RMS = -20, CEIL = -1;
