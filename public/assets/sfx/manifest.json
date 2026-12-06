@@ -837,19 +837,6 @@
       "pitch_hz": 152
     }
   },
-  "vo_unmade": {
-    "file": "vo_unmade.m4a",
-    "dur": 2.156,
-    "peak": -4.4,
-    "rms": -20,
-    "onset": null,
-    "ch": 1,
-    "voice": {
-      "take": 1,
-      "text": "The watch is yours.",
-      "pitch_hz": 154
-    }
-  },
   "spot_on": {
     "file": "spot_on.m4a",
     "dur": 0.54,

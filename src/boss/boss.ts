@@ -88,30 +88,35 @@ const BROAD: readonly (readonly [number, number])[] = [[TIP, 0.02], [1.45, 0.085
  * on yourself for that animation"). So her arms are the capture's and nobody else's: the blow that ends her takes the
  * sword out of her hand, and what it does after that it does alone.
  *   .. LOOSE     it is where the capture's own fist has it (she reels from the blow)
- *   then         it has left her hand: it goes up and out to her right, turning point down as it goes (a thing thrown,
- *                its weight on a parabola), and comes down over the place beside her where it will stand
- *   and          its own weight drives it into the floor; it shakes there, and is still
- * She falls to her knees beside it; when she has said what she has to (SINK), her head goes down.
+ *   then         it has left her hand, and it FALLS: its point, low already, comes down onto the floor and runs
+ *                along it to its place at her right, where it catches; the hand that lost it has flung its grip
+ *                outward, and the blade swings up over its point until it stands, going into the floor as it comes
+ *                upright
+ *   and          it is as deep as it goes; it shakes there, and is still
+ * Its grip only ever goes away from her, and never as high as her shoulder (Kevin, 2026-12-06, of the first of these,
+ * which was thrown up and came down point first, its hilt passing her head: "when her blade falls, it looks off - as
+ * if the handle is hitting her face (looks goofy)". Nothing of it goes up past where it will stand.)
+ * She falls to her knees beside it and looks at the knight a while; then (SINK) her head goes down.
  * (Seconds into her end, as the scene counts them.)
  */
 const LOOSE = 0.12, KNELT = 2.9, SINK = 6.2;
 /** Where it stands: its grip so far to her right of where she kneels and so far ahead of it, so high off the floor (m); its head leaning toward her (rad). It is in the floor by what is left of its length: a blow meant to go in. */
-const PUT = { right: 2.3, ahead: 0.6, up: 4.7, lean: 0.07 } as const;
+const PUT = { right: 3.4, ahead: 0.9, up: 4.7, lean: 0.07 } as const;
 /**
- * Thrown: where along it its weight is (as GRIP is measured); how hard things fall beside her (m/s2: she is a giant
- * played at a person's pace, and what falls by her falls to that measure); how far over the higher end of its way it
- * goes (m); and its shaking once it stands: how far its head goes (rad), how often (Hz), how fast that dies (1/s).
+ * Let go: how long until it stands (s); of that, the share in which its point comes down onto the floor, the share in
+ * which it slides to its place, and the share after which it starts into the floor. And its shaking once it stands:
+ * how far its head goes (rad), how often (Hz), how fast that dies (1/s).
  */
-const HEFT = 0.5, FALLS = 26, OVER = 1.2, SHAKES = { far: 0.028, hz: 3.4, dies: 2.6 } as const;
+const STANDS = 0.5, MEETS = 0.3, SLIDES = 0.5, BITES = 0.3, SHAKES = { far: 0.028, hz: 3.4, dies: 2.6 } as const;
 interface Last {
   /** seconds into her end */
   t: number;
   /** the sword in her right hand's frame, as every capture carries it */
   hold: Matrix4;
-  /** how it stands (its place, its turn, the way its blade points, the level line it shakes about); and its place lifted along itself until its point is a hand off the floor */
-  pb: Vector3; qb: Quaternion; down: Vector3; rock: Vector3; ph: Vector3;
-  /** let go: when; where its weight was, how it lay and how it was sent; the turn that takes it to how it will stand; how long it is in the air; how fast it is going down itself when it comes over its place */
-  free: boolean; t0: number; c0: Vector3; q0: Quaternion; v0: Vector3; axis: Vector3; angle: number; air: number; drive: number;
+  /** how it stands (its place, its turn, the way its blade points, the level line it shakes about); where its point is then, and how far under the floor that is */
+  pb: Vector3; qb: Quaternion; down: Vector3; rock: Vector3; tb: Vector3; deep: number;
+  /** let go: when; where its point was and how it lay; the turn that takes it to how it will stand */
+  free: boolean; t0: number; tip0: Vector3; q0: Quaternion; axis: Vector3; angle: number;
   /** its point has met the floor; it is as deep as it goes, and since when; it is still and her head is down */
   wet: boolean; landed: boolean; landT: number; done: boolean;
 }
@@ -122,7 +127,9 @@ type Stage = 'idle' | 'windup' | 'active' | 'recover';
 const _v = new Vector3(), _w = new Vector3(), _a = new Vector3(), _b = new Vector3(), _t = new Vector3(), _d = new Vector3(), _ax = new Vector3(), _g = new Vector3(), _f = new Vector3(), _e0 = new Vector3(), _e1 = new Vector3();
 const _ia = new Vector3(), _ib = new Vector3(), _ic = new Vector3(), _iu = new Vector3(), _iv = new Vector3(), _ix = new Vector3();
 const _r = new Quaternion(), _pw = new Quaternion(), _rot = new Quaternion(), _m = new Matrix4();
-const _la = new Vector3(), _lc = new Vector3(), _ls = new Vector3(), _qa = new Quaternion(), _qc = new Quaternion();
+const _la = new Vector3(), _lc = new Vector3(), _ls = new Vector3(), _qa = new Quaternion(), _qc = new Quaternion(), _qm = new Quaternion();
+/** Half a turn about a blade's own length. */
+const FLIP = new Quaternion(0, 0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const UP = new Vector3(0, 1, 0);
 const COLD = [0.56, 0.8, 1] as const, CHIP = [2.2, 4.4, 6.4] as const;
@@ -391,12 +398,12 @@ export class Keeper implements Mind {
     const flat = new Vector3(sy, 0, cy); flat.addScaledVector(down, -flat.dot(down)).normalize();
     const qb = new Quaternion().setFromRotationMatrix(_m.makeBasis(new Vector3().crossVectors(flat, down), flat, down));
     const fb = new Vector3(this.x + rx * PUT.right + sy * PUT.ahead, g + PUT.up, this.z + rz * PUT.right + cy * PUT.ahead), pb = fb.clone().addScaledVector(down, -GRIP * K);
-    // (where it goes into the floor; and how far it must be lifted along itself for its point to be a hand above that)
+    // (where it goes into the floor; and where its point is, under it)
     this.stood.copy(pb).addScaledVector(down, (pb.y - g) / up.y);
-    const deep = g - (pb.y + down.y * TIP * K), ph = pb.clone().addScaledVector(up, (deep + 0.15) / up.y);
+    const tb = pb.clone().addScaledVector(down, TIP * K);
     this.act = {
-      t: 0, hold, pb, qb, down, rock: flat, ph,
-      free: false, t0: 0, c0: new Vector3(), q0: new Quaternion(), v0: new Vector3(), axis: new Vector3(1, 0, 0), angle: 0, air: 1, drive: 1,
+      t: 0, hold, pb, qb, down, rock: flat, tb, deep: g - tb.y,
+      free: false, t0: 0, tip0: new Vector3(), q0: new Quaternion(), axis: new Vector3(1, 0, 0), angle: 0,
       wet: false, landed: false, landT: 0, done: false,
     };
   }
@@ -418,44 +425,40 @@ export class Keeper implements Mind {
       _m.multiplyMatrices(B.handR.matrixWorld, L.hold).decompose(S.position, S.quaternion, _ls); S.scale.setScalar(K); S.updateMatrixWorld(true);
       const low = this.lowest(_lc).y; if (low < g + 0.05) { S.position.y += g + 0.05 - low; S.updateMatrixWorld(true); }
       if (t >= LOOSE) {
-        // struck out of it. Its weight goes on a parabola from where it is to where it must be to come down on its
-        // place, OVER above the higher of the two; and it turns, the short way, from how it lies to how it will stand
-        L.free = true; L.t0 = t; L.q0.copy(S.quaternion);
-        const c0 = L.c0.copy(AHEAD).applyQuaternion(S.quaternion).multiplyScalar(HEFT * K).add(S.position), c1 = _la.copy(L.ph).addScaledVector(L.down, HEFT * K);
-        const top = Math.max(c0.y, c1.y) + OVER, vy = Math.sqrt(2 * FALLS * (top - c0.y)), fall = Math.sqrt(2 * (top - c1.y) / FALLS);
-        L.air = vy / FALLS + fall; L.v0.set((c1.x - c0.x) / L.air, vy, (c1.z - c0.z) / L.air);
-        // (how fast it is going along itself as it comes over its place: it goes into the floor at that)
-        L.drive = Math.max(4, L.v0.x * L.down.x + (vy - FALLS * L.air) * L.down.y + L.v0.z * L.down.z);
-        _qc.copy(L.qb).multiply(_qa.copy(L.q0).invert()); if (_qc.w < 0) _qc.set(-_qc.x, -_qc.y, -_qc.z, -_qc.w);
+        // struck out of it. It turns, the short way, from how it lies to how it will stand (a blade stands as well
+        // either way round: whichever is the less turn), about its own point
+        L.free = true; L.t0 = t; L.q0.copy(S.quaternion); this.tip(L.tip0);
+        _qa.copy(L.q0).invert(); _qc.copy(L.qb).multiply(_qa);
+        _qm.copy(L.qb).multiply(FLIP).multiply(_qa);
+        if (Math.abs(_qm.w) > Math.abs(_qc.w)) { L.qb.multiply(FLIP); _qc.copy(_qm); }
+        if (_qc.w < 0) _qc.set(-_qc.x, -_qc.y, -_qc.z, -_qc.w);
         const sn = Math.hypot(_qc.x, _qc.y, _qc.z); L.angle = 2 * Math.atan2(sn, _qc.w);
         if (sn > 1e-5) L.axis.set(_qc.x / sn, _qc.y / sn, _qc.z / sn); else L.angle = 0;
         Sound.at('ice_swing', S.position.x, S.position.z, 0.7, R(0.7, 0.78));
       }
     }
     if (L.free && !L.landed) {
-      const q = t - L.t0;
-      if (q < L.air) {
-        // in the air (it has turned to how it will stand a little before it is over its place: it comes down on it straight)
-        const k = smooth(q / (L.air * 0.86));
-        S.quaternion.setFromAxisAngle(L.axis, L.angle * k).multiply(L.q0);
-        _la.set(L.c0.x + L.v0.x * q, L.c0.y + L.v0.y * q - 0.5 * FALLS * q * q, L.c0.z + L.v0.z * q);
-        S.position.copy(_la).addScaledVector(_lc.copy(AHEAD).applyQuaternion(S.quaternion), -HEFT * K); S.updateMatrixWorld(true);
-        const low = this.lowest(_lc).y; if (low < g + 0.05) { S.position.y += g + 0.05 - low; S.updateMatrixWorld(true); }
-      } else {
-        // over its place, point down: it goes in along itself
-        const left = L.ph.distanceTo(L.pb) - L.drive * (q - L.air);
-        S.quaternion.copy(L.qb); S.position.copy(L.pb).addScaledVector(L.down, -Math.max(0, left)); S.updateMatrixWorld(true);
-        if (!L.wet && this.tip(_lc).y < g) {                              // the point meets the floor
-          L.wet = true;
-          FX.sparks(x, g + 0.2, z, 0, 1, 0, 26, 9, 1, g, 1, [COLD[0] * 2.4, COLD[1] * 2.4, COLD[2] * 2.4]);
-          Sound.at('ice_hit', x, z, 1, R(0.8, 0.88)); SHAKE.add(0.1);
-        }
-        if (left <= 0) {                                                  // it is as deep as it goes
-          L.landed = true; L.landT = t;
-          for (let i = FX.n(46); i > 0; i--) { const a = R(TAU), v = R(1.5, 6); FX.add.spawn(x + Math.cos(a) * 0.3, g + 0.1, z + Math.sin(a) * 0.3, Math.cos(a) * v, R(2, 9), Math.sin(a) * v, R(0.5, 1.3), R(0.04, 0.08), CHIP[0], CHIP[1], CHIP[2], 13, 0.3, g, 0); }
-          FX.dustRing(x, g, z, 1.1, 12, 1.5); rime(x, g + 0.02, z, 3.6, 14, 1);
-          Sound.at('brute_slam', x, z, 0.7, R(0.85, 0.95)); SHAKE.add(0.16);
-        }
+      const u = sat((t - L.t0) / STANDS);
+      // flung by the hand that lost it: it turns fast at first, and slower as it comes upright
+      const k = 0.25 * u + 0.75 * (1 - (1 - u) * (1 - u));
+      S.quaternion.setFromAxisAngle(L.axis, L.angle * k).multiply(L.q0);
+      // its point: down onto the floor and along it to its place, at once; then into the floor, faster and faster
+      const drop = Math.pow(1 - sat(u / MEETS), 2), go = 1 - Math.pow(1 - sat(u / SLIDES), 3), sink = Math.pow(sat((u - BITES) / (1 - BITES)), 2);
+      _la.set(lerp(L.tip0.x, L.tb.x, go), g + (L.tip0.y - g) * drop - L.deep * sink, lerp(L.tip0.z, L.tb.z, go));
+      S.position.copy(_la).addScaledVector(_lc.copy(AHEAD).applyQuaternion(S.quaternion), -TIP * K); S.updateMatrixWorld(true);
+      // (and no corner of its edge is deeper than its point has leave to be)
+      const low = this.lowest(_lc).y, least = g - L.deep * sink; if (low < least) { S.position.y += least - low; S.updateMatrixWorld(true); }
+      if (!L.wet && _la.y < g + 0.08) {                                   // the point meets the floor
+        L.wet = true;
+        FX.sparks(_la.x, g + 0.2, _la.z, 0, 1, 0, 26, 9, 1, g, 1, [COLD[0] * 2.4, COLD[1] * 2.4, COLD[2] * 2.4]);
+        Sound.at('ice_hit', _la.x, _la.z, 1, R(0.8, 0.88)); SHAKE.add(0.1);
+      }
+      if (u >= 1) {                                                       // it stands, as deep as it goes
+        S.quaternion.copy(L.qb); S.position.copy(L.pb); S.updateMatrixWorld(true);
+        L.landed = true; L.landT = t;
+        for (let i = FX.n(46); i > 0; i--) { const a = R(TAU), v = R(1.5, 6); FX.add.spawn(x + Math.cos(a) * 0.3, g + 0.1, z + Math.sin(a) * 0.3, Math.cos(a) * v, R(2, 9), Math.sin(a) * v, R(0.5, 1.3), R(0.04, 0.08), CHIP[0], CHIP[1], CHIP[2], 13, 0.3, g, 0); }
+        FX.dustRing(x, g, z, 1.1, 12, 1.5); rime(x, g + 0.02, z, 3.6, 14, 1);
+        Sound.at('brute_slam', x, z, 0.7, R(0.85, 0.95)); SHAKE.add(0.16);
       }
     }
     let still = false;
@@ -466,7 +469,7 @@ export class Keeper implements Mind {
       _qa.setFromAxisAngle(L.rock, still ? 0 : a);
       S.quaternion.copy(_qa).multiply(L.qb); S.position.copy(L.pb).sub(this.stood).applyQuaternion(_qa).add(this.stood); S.updateMatrixWorld(true);
     }
-    // ---- her head: up while she says what she has to, then down
+    // ---- her head: up for a while, on her knees, then down
     if (t >= SINK) { rig.bow = damp(rig.bow, 0.22, 2.2, dt); rig.nod = damp(rig.nod, 0.52, 2.6, dt); }
     else if (t >= KNELT) { rig.bow = damp(rig.bow, 0.05, 5, dt); rig.nod = damp(rig.nod, 0.16, 5, dt); }
     if (still && t > SINK + 3) L.done = true;

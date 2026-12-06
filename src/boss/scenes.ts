@@ -204,7 +204,6 @@ const damp0 = (v: number, to: number, dt: number): number => v + (to - v) * (1 -
 const SAY = {
   wake: [1.6, 'Turn back, knight.', 1.8, 3.5, 'The watch is mine.'] as const,
   broken: [2.3, 'Then you will keep it with me.'] as const,
-  unmade: [2.35, 'The watch is yours.'] as const,
 };
 
 // ---------------------------------------------------------------------------------------------------------- broken open
@@ -314,11 +313,12 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     shots[3].from = last[0] as unknown as View; shots[3].to = last[1] as unknown as View;
   };
   const shots: Shot[] = [
-    // she has been given more than she can take: the blow takes the sword out of her hand, and it comes down point
-    // first and stands in the floor beside her; reeling, her knees give; her light will not stay lit
+    // she has been given more than she can take: the blow takes the sword out of her hand; it falls, its point catches
+    // in the floor and it stands there, beside her; reeling, her knees give; her light will not stay lit
     { dur: 3.6, from: [X + 5.6, y0 + 2.2, Z + 9.6, X, y0 + 3.8, Z + 0.5, 40], to: [X + 4.6, y0 + 1.3, Z + 8.6, X, y0 + 2.5, Z + 1, 40], ease: 'out' },
     // near, at the height of her mask, from before her right hand: on her knees beside the sword that stands in the
-    // floor, she says what she has to, and her head goes down (a portrait: the hall behind the two of them is soft)
+    // floor, she looks at the knight and says nothing, and her head goes down (a portrait: the hall behind the two of
+    // them is soft. Kevin, 2026-12-06: "let's not have the line 'the watch is yours'": she had one here)
     { dur: 3.4, from: [X - 4.6, y0 + 4.5, Z + 7.8, X - 1.15, y0 + 3.85, Z + 0.2, 34], to: [X - 3.9, y0 + 4.3, Z + 8.1, X - 1.15, y0 + 3.7, Z + 0.2, 34], apert: 1.2, blur: 0.024 },
     // from beside the knight: a line of light stands up out of her into the dark over the hall, and she is taken apart
     // under it; the lens goes up the line with what is taken
@@ -335,13 +335,11 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
   return {
     shots, land: 2.4,
     title: { from: T[3] + 1.1, to: T[3] + 5.2, head: 'Vigil Ended', sub: '' },
-    lines: [[T[1] + 0.9, T[1] + 0.9 + SAY.unmade[0], SAY.unmade[1]]],
     begin() { b.carry(); Music.cue('unmade', { air: 1, tune: 1, nave: 0.5 }); stand(h, nav, kx, kz); hold(true); FoeBar.foe = null; b.star = b.starTo = 0.6; b.wings.open = 0.3; b.wings.beat(1); spit(b, 50); Sound.at('mech_break', X, Z, 1, 0.5); SHAKE.add(0.35); Show.set('fire', 0.4, 2); Show.set('moon', 1.2, 1); },
     cues: [
       [1.1, () => spit(b, 18)],
       [2.29 / SLOW, () => { knelt = true; b.wings.open = 0; b.rig.play('kneel_idle2', { fade: 0.7 }); }],
       [KNEES, () => { FX.dustRing(X, y0, Z + 1.5, 1.2, 12, 1.5); Sound.at('giant_step', X, Z, 1, 0.6); SHAKE.add(0.3); spit(b, 14); }],
-      [T[1] + 0.9, () => { Sound.say('vo_unmade'); }],
       [T2 + LIGHT, () => {
         const p = b.rig.at('torso', _v, 0, 0.2, 0);
         beam = VFX.spawn('arrive', p.x, y0 + HIGH, p.z, 0, WIDE, HIGH, WIDE, LEFT - LIGHT + 0.8);
@@ -377,7 +375,7 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
       void knelt;
     },
     end(skipped) {
-      if (skipped) { Sound.hush('vo_unmade'); Music.skip(); }
+      if (skipped) Music.skip();
       if (beam && beam.live) VFX.kill(beam);
       uBoss.value.x = 1; b.plant(); b.finish();
       stand(h, nav, kx, kz); hold(false); FoeBar.foe = null; Show.rest();

@@ -28,11 +28,11 @@ const SPEAKERS = {
   ondine: { voice: 'Lily', settings: { stability: 0.7, similarity_boost: 0.75, style: 0.05, speed: 0.86 }, semis: -1.2 },
 };
 // The words, and the direction the model performs and does not read. One line to a scene, each as short as it can be
-// said (after Evensong's: an order and a reason; what follows from it; and the letting go).
+// said (after Evensong's: an order and a reason; what follows from it). She had a third as she died, the letting go,
+// "The watch is yours.": Kevin, 2026-12-06, "let's not have the line". She dies without a word.
 const LINES = {
   vo_wake: { who: 'ondine', text: 'Turn back, knight. The watch is mine.', direction: '[low, calm, unhurried, quiet authority]' },
   vo_broken: { who: 'ondine', text: 'Then you will keep it with me.', direction: '[low, calm, cold, measured]' },
-  vo_unmade: { who: 'ondine', text: 'The watch is yours.', direction: '[low, quiet, calm, slow]' },
 };
 /** The level speech is packed at (dB, the mean of what is voiced), and the most any sample may stand at. */
 const SPEECH_RMS = -20, CEIL = -1;
