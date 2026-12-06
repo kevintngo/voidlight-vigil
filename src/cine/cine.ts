@@ -9,7 +9,7 @@ import { clamp, lerp } from '../core/math';
 /** Where the lens stands, what it looks at, and its field of view (degrees). */
 export type View = readonly [x: number, y: number, z: number, tx: number, ty: number, tz: number, fov: number];
 /** The lens as the camera takes it (main.ts): the way it looks is a yaw about the world's up and a pitch below the level. */
-export interface Lens { x: number; y: number; z: number; yaw: number; pitch: number; fov: number; focus: number; apert: number }
+export interface Lens { x: number; y: number; z: number; yaw: number; pitch: number; fov: number; focus: number; apert: number; blur: number }
 
 export interface Shot {
   /** seconds it runs; the lens at its start and at its end */
@@ -18,6 +18,12 @@ export interface Shot {
   ease?: 'both' | 'out' | 'in' | 'even';
   /** how wide the lens stands open (0.02 if left out: a close shot wants more, and what is behind it goes soft) */
   apert?: number;
+  /**
+   * A portrait: the largest blur this shot may draw, as a share of the picture's height (left out: the place's own,
+   * which is small where the place is all fine grain). With the lens stood well open, what is far behind a face goes
+   * to soft discs of light.
+   */
+  blur?: number;
   /** seconds the picture takes to come up from black as the shot begins, and to go down to black as it ends (left out: a cut) */
   up?: number; down?: number;
   enter?(): void;
@@ -49,7 +55,7 @@ let piece: Piece | null = null, t = 0, total = 0, cue = 0, at = -1, hold = 0, qu
 const held = new Set<string>(), v = [0, 0, 0, 0, 0, 0, 50];
 let root: HTMLElement | null = null, black!: HTMLElement, card!: HTMLElement, head!: HTMLElement, sub!: HTMLElement, said!: HTMLElement, skip!: HTMLElement, ring!: SVGCircleElement;
 let saying = '';
-const lens: Lens = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: 50, focus: 8, apert: 0.02 };
+const lens: Lens = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: 50, focus: 8, apert: 0.02, blur: 0 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, into: HTMLElement, text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; into.appendChild(e); return e;
@@ -142,7 +148,7 @@ export const Cine = {
     if (landing > 0 && this.playView) { const pv = this.playView(); for (let k = 0; k < 7; k++) v[k] = lerp(v[k], pv[k], landing); }
     // (a lens on a head is never quite still)
     const dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2], flat = Math.hypot(dx, dz), still = 1 - landing;
-    lens.x = v[0]; lens.y = v[1]; lens.z = v[2]; lens.fov = v[6]; lens.focus = Math.hypot(flat, dy); lens.apert = lerp(S.apert ?? 0.02, 0.02, landing);
+    lens.x = v[0]; lens.y = v[1]; lens.z = v[2]; lens.fov = v[6]; lens.focus = Math.hypot(flat, dy); lens.apert = lerp(S.apert ?? 0.02, 0.02, landing); lens.blur = landing > 0 ? 0 : S.blur ?? 0;
     lens.yaw = Math.atan2(dx, dz) + (0.0022 * Math.sin(t * 0.71) + 0.0013 * Math.sin(t * 1.37 + 1)) * still;
     lens.pitch = Math.atan2(-dy, flat) + 0.0018 * Math.sin(t * 0.93 + 2) * still;
     this.stand.x = v[3]; this.stand.y = v[4]; this.stand.z = v[5];

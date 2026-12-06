@@ -93,7 +93,7 @@ export function keeperWakes(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece 
     // 0  hall: from above and behind the knight, coming down toward their shoulder: what waits, tall and still
     { dur: D(0), from: view(kx0 + 2.6, y0 + 6.4, kz + 12.4, X, y0 + 2.6, Z, 42), to: view(kx0 + 1.6, y0 + 3.4, kz + 8.5, X, y0 + 2.4, Z, 42), ease: 'out' },
     // 1  helm: level with it, on a long lens; the fires gutter, its head comes up, it speaks
-    { dur: D(1), from: view(X - 2.7, hd.y + 0.5, Z + 5.8, X + 0.1, hd.y - 0.2, Z, 21), to: view(X - 2.1, hd.y + 0.4, Z + 5, X + 0.1, hd.y - 0.2, Z, 21), apert: 0.03 },
+    { dur: D(1), from: view(X - 2.7, hd.y + 0.5, Z + 5.8, X + 0.1, hd.y - 0.2, Z, 21), to: view(X - 2.1, hd.y + 0.4, Z + 5, X + 0.1, hd.y - 0.2, Z, 21), apert: 0.85, blur: 0.024 },
     // 2  hears: the knight's helm, at its own height
     { dur: D(2), from: view(kx0 - 0.95, y0 + 1.78, kz - 2.8, kx0 + 0.04, y0 + 1.66, kz, 20), to: view(kx0 - 0.8, y0 + 1.78, kz - 2.6, kx0 + 0.04, y0 + 1.66, kz, 20), apert: 0.07 },
     // 3  opens: all of her, from before her and to one side (the sword stands up before her face: from square on it
@@ -221,7 +221,7 @@ export function keeperBroken(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     // she goes down on a knee: frost is struck off her, and her light gutters
     { dur: 3, from: [X + 5, y0 + 1.7, Z + 9.6, X, y0 + 3.6, Z, 38], to: [X + 4.2, y0 + 1.2, Z + 8.4, X, y0 + 2.5, Z, 38], ease: 'out' },
     // her face, level with it: she is not done. Her head comes up
-    { dur: 3.4, from: [c.x - 3.4, c.y + 0.5, c.z + 5.6, c.x, c.y - 0.1, c.z + 0.3, 24], to: [c.x - 2.6, c.y + 0.4, c.z + 4.6, c.x, c.y - 0.1, c.z + 0.3, 24], apert: 0.05 },
+    { dur: 3.4, from: [c.x - 3.4, c.y + 0.5, c.z + 5.6, c.x, c.y - 0.1, c.z + 0.3, 24], to: [c.x - 2.6, c.y + 0.4, c.z + 4.6, c.x, c.y - 0.1, c.z + 0.3, 24], apert: 0.85, blur: 0.024 },
     // from over the knight's shoulder and above: the sword goes up, and down into the floor, and the floor of the
     // whole hall goes white outward from it, and ice stands up out of it
     { dur: 5, from: [X + 9.5, y0 + 4.6, Z + 15, X, y0 + 2.2, Z + 2, 46], to: [X + 12, y0 + 6.5, Z + 19, X, y0 + 1.6, Z + 2, 50], ease: 'out' },
@@ -314,12 +314,12 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     shots[3].from = last[0] as unknown as View; shots[3].to = last[1] as unknown as View;
   };
   const shots: Shot[] = [
-    // she has been given more than she can take: reeling, she turns her sword over and stands on it; her knees give, and
-    // her falling weight drives it into the floor beside her; her light will not stay lit
+    // she has been given more than she can take: the blow takes the sword out of her hand, and it comes down point
+    // first and stands in the floor beside her; reeling, her knees give; her light will not stay lit
     { dur: 3.6, from: [X + 5.6, y0 + 2.2, Z + 9.6, X, y0 + 3.8, Z + 0.5, 40], to: [X + 4.6, y0 + 1.3, Z + 8.6, X, y0 + 2.5, Z + 1, 40], ease: 'out' },
-    // near, at the height of her mask, from before her right hand: she hangs from the grip of the sword she has driven
-    // into the floor, and says what she has to; her hand slips on it, and comes off
-    { dur: 3.4, from: [X - 4.4, y0 + 4.5, Z + 7.6, X - 0.95, y0 + 3.85, Z, 34], to: [X - 3.7, y0 + 4.3, Z + 7.9, X - 0.95, y0 + 3.7, Z, 34], apert: 0.03 },
+    // near, at the height of her mask, from before her right hand: on her knees beside the sword that stands in the
+    // floor, she says what she has to, and her head goes down (a portrait: the hall behind the two of them is soft)
+    { dur: 3.4, from: [X - 4.6, y0 + 4.5, Z + 7.8, X - 1.15, y0 + 3.85, Z + 0.2, 34], to: [X - 3.9, y0 + 4.3, Z + 8.1, X - 1.15, y0 + 3.7, Z + 0.2, 34], apert: 1.2, blur: 0.024 },
     // from beside the knight: a line of light stands up out of her into the dark over the hall, and she is taken apart
     // under it; the lens goes up the line with what is taken
     { dur: 7, from: [X + 3.4, y0 + 0.95, Z + 8.6, X, y0 + 3.1, Z, 42], to: [X + 2.6, y0 + 0.7, Z + 13, X, y0 + 6.2, Z, 50] },

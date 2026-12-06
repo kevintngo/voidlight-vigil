@@ -131,6 +131,10 @@ let held = false;
 let script: { spell: string; dx: number; dz: number } | null = null;
 /** What the camera may not sink into at a spot: the land's own height there (far below, where there is none). */
 const floorAt = (x: number, z: number): number => level?.floor?.(x, z) ?? (nav!.isGround(x, z) ? nav!.height(x, z) : -1e3);
+/** The place's own largest blur, kept while a cutscene's portrait shot has put its own in its stead (-1: none has); and how far behind the focus such a shot leaves sharp (m). */
+let placeBlur = -1;
+const KEEP = 1;
+function plainLens(): void { LENS.uMaxR.value = placeBlur; LENS.uBand.value = 0; LENS.uFore.value = 1; placeBlur = -1; }
 function updateCamera(raw: number): void {
   const h = hero!;
   SHAKE.update(raw); PUNCH.update(raw); GRADEU.uHurt.value = damp(GRADEU.uHurt.value, 0, 7, raw);
@@ -140,8 +144,16 @@ function updateCamera(raw: number): void {
     CAM.yaw = hold.yaw; CAM.pitch = hold.pitch; CAM.fov = hold.fov; CAM.pos.set(hold.x, hold.y, hold.z); CAM.arm = hold.focus; applyCamera();
     CAM.x = hold.x + CAM.fwd.x * hold.focus; CAM.y = hold.y + CAM.fwd.y * hold.focus; CAM.z = hold.z + CAM.fwd.z * hold.focus;
     if (!pin) LENS.uApert.value = Cine.lens!.apert * LENS.gain;
+    // (a portrait shot may draw more blur than the place lets the game's own camera draw: its measure is put back after)
+    const wide = pin ? 0 : Cine.lens!.blur;
+    if (wide > 0) {
+      if (placeBlur < 0) placeBlur = LENS.uMaxR.value;
+      // (what stands within KEEP of the focus stays sharp, and what is nearer than that is only softened)
+      LENS.uMaxR.value = wide; LENS.uBand.value = 1 / hold.focus - 1 / (hold.focus + KEEP); LENS.uFore.value = 0.25;
+    } else if (placeBlur >= 0) plainLens();
     Post.focusZ = hold.focus; uHero.value.set(-1, -1, 0, 0); uViewH.value = CAM.h; FXU.uKnight.value.set(h.x, h.y + h.lift, h.z, 0); return;
   }
+  if (placeBlur >= 0) plainLens();
   // a leap takes the camera up after the hero, and back from the ground a spell is about to break
   const at = h.camAt ?? h;
   spring('x', 'vx', at.x + bias.x, 15, raw); spring('z', 'vz', at.z + bias.z, 15, raw); spring('y', 'vy', h.y + h.lift * 0.7 + EYE + bias.y, 10, raw);

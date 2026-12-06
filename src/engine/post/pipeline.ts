@@ -245,6 +245,8 @@ export const Post = {
     for (let i = PYR_N - 2; i >= 0; i--) { PYRU.tColor.value = D[i].texture; PYRU.tLow.value = low.texture; PYRU.uPx.value.set(1 / low.width, 1 / low.height); this.pass(matUp, U[i]); low = U[i]; }
     // what the lens leaves out of focus, and the streak it draws through anything bright
     LENS.uFocus.value = this.focusZ;
+    // (a blur drawn large wants more samples than the quality level gives a small one, or it is grain)
+    DOFU.uTaps.value = Math.max(QLEVELS[Q.level].dof, LENS.uMaxR.value > 0.019 ? 72 : 0);
     this.pass(matDofIn, R.dof0); this.pass(matDof, R.dof);
     this.pass(matStreak, R.streak);
     renderer.setRenderTarget(R.rain);

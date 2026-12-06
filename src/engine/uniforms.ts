@@ -89,6 +89,13 @@ export const LENS = {
   uMaxR: { value: 0.018 },
   /** how much narrower than tall a blurred point is (an anamorphic lens squeezes it: 0.5) */
   uSqueeze: { value: 0.56 },
+  /**
+   * A portrait's allowances (a cutscene's close shot of a face sets them, main.ts): how far either side of the focus
+   * is left quite sharp, in 1/m (a face and its shoulders are not all at one distance, and none of it may go soft);
+   * and how much of the largest blur what stands nearer than the focus may have (a thing held before a face is
+   * softened, not lost).
+   */
+  uBand: { value: 0 }, uFore: { value: 1 },
   /** how far the place lets the lens stand open, of the game's own measure (snow is all fine grain: it asks for a small share) */
   gain: 1,
 };

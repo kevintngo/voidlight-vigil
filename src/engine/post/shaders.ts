@@ -348,9 +348,9 @@ void main(){
  * bright point far off or close to the glass stands as a clean disc, and an anamorphic squeeze makes each disc an
  * upright oval. Two passes at half size: the picture with each pixel's blur radius beside it, then the gathering.
  */
-export const DOFINU: U = Object.assign({ tColor: { value: null }, uFocus: LENS.uFocus, uApert: LENS.uApert, uMaxR: LENS.uMaxR }, CAMU);
+export const DOFINU: U = Object.assign({ tColor: { value: null }, uFocus: LENS.uFocus, uApert: LENS.uApert, uMaxR: LENS.uMaxR, uBand: LENS.uBand, uFore: LENS.uFore }, CAMU);
 export const DOFIN_FS = /* glsl */ `${GLSL_CAM}
-uniform sampler2D tColor; uniform float uFocus, uApert, uMaxR;
+uniform sampler2D tColor; uniform float uFocus, uApert, uMaxR, uBand, uFore;
 void main(){
   vec2 o = .5/uRes;
   vec3 c = (texture2D(tColor, vUv + vec2(-o.x, -o.y)).rgb + texture2D(tColor, vUv + vec2(o.x, -o.y)).rgb + texture2D(tColor, vUv + vec2(-o.x, o.y)).rgb + texture2D(tColor, vUv + vec2(o.x, o.y)).rgb)*.25;
@@ -358,7 +358,9 @@ void main(){
   float z = min(min(eyeZ(vUv + vec2(-o.x, -o.y)), eyeZ(vUv + vec2(o.x, -o.y))), min(eyeZ(vUv + vec2(-o.x, o.y)), eyeZ(vUv + vec2(o.x, o.y))));
   float h = uRes.y*.5;
   // radius in this pass's own pixels: behind the focus it is positive, in front of it negative
-  gl_FragColor = vec4(min(c, vec3(60.)), clamp(uApert*h*(1./uFocus - 1./z), -uMaxR*h, uMaxR*h));
+  // (a portrait leaves a band either side of the focus sharp, and lets what is nearer than that have less blur)
+  float d = 1./uFocus - 1./z; d = sign(d)*max(abs(d) - uBand, 0.);
+  gl_FragColor = vec4(min(c, vec3(60.)), clamp(uApert*h*d, -uMaxR*h*uFore, uMaxR*h));
 }`;
 export const DOFU: U = { tIn: { value: null }, uInPx: { value: new Vector2() }, uTaps: { value: 56 }, uMaxR: LENS.uMaxR, uSqueeze: LENS.uSqueeze, uRes };
 export const DOF_FS = /* glsl */ `uniform sampler2D tIn; uniform vec2 uInPx, uRes; uniform int uTaps; uniform float uMaxR, uSqueeze; varying vec2 vUv;
