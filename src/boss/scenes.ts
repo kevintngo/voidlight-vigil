@@ -301,11 +301,11 @@ export function keeperBroken(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
 // ---------------------------------------------------------------------------------------------------------- unmade
 /** Seconds into the third shot: the light stands up, the taking apart starts and how long it takes; the light goes. And half its width and height (m). */
 const LIGHT = 0.5, APART = 1.2, TAKES = 4.3, LEFT = 6.4, WIDE = 1.5, HIGH = 24;
-/** The way her sword is left stood: turned so (rad, about the world's up). It leans. */
-const LEAN = 2.2;
+/** How fast the capture of her fall is played, and when in the scene her knees meet the floor (s). */
+const SLOW = 0.9, KNEES = 2.9;
 export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece {
   const X = S.x, Z = S.z, y0 = nav.height(X, Z), kx = X, kz = Z + 12;
-  b.stage(); b.rig.play('death_knees2', { fade: 0, speed: 0.75, travel: 0 }); b.rig.update(0); b.put(X, Z, 0);
+  b.stage(); b.rig.play('death_knees2', { fade: 0, speed: SLOW, travel: 0 }); b.rig.update(0); b.put(X, Z, 0);
   // (the last shot is of what she leaves: where that is, is not known until it is left)
   const last: number[][] = [[X - 1, y0 + 0.7, Z + 7, X - 2, y0 + 2.3, Z + 2, 30], [X - 1.6, y0 + 0.8, Z + 7.4, X - 2, y0 + 2.3, Z + 2, 30]];
   const aim = (): void => {
@@ -314,11 +314,12 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     shots[3].from = last[0] as unknown as View; shots[3].to = last[1] as unknown as View;
   };
   const shots: Shot[] = [
-    // she has been given more than she can take: she goes down on both knees, and her light will not stay lit
+    // she has been given more than she can take: reeling, she turns her sword over and stands on it; her knees give, and
+    // her falling weight drives it into the floor beside her; her light will not stay lit
     { dur: 3.6, from: [X + 5.6, y0 + 2.2, Z + 9.6, X, y0 + 3.8, Z + 0.5, 40], to: [X + 4.6, y0 + 1.3, Z + 8.6, X, y0 + 2.5, Z + 1, 40], ease: 'out' },
-    // her hands open: the sword falls from them, and stands in the floor where it falls
-    // (from her left: from her right the sword would stand between her and the lens)
-    { dur: 3.4, from: [X + 7.4, y0 + 2.7, Z + 8, X - 0.8, y0 + 2.9, Z + 0.9, 40], to: [X + 6.6, y0 + 2.4, Z + 8.8, X - 0.8, y0 + 3, Z + 0.9, 40], apert: 0.03 },
+    // near, at the height of her mask, from before her right hand: she hangs from the grip of the sword she has driven
+    // into the floor, and says what she has to; her hand slips on it, and comes off
+    { dur: 3.4, from: [X - 4.4, y0 + 4.5, Z + 7.6, X - 0.95, y0 + 3.85, Z, 34], to: [X - 3.7, y0 + 4.3, Z + 7.9, X - 0.95, y0 + 3.7, Z, 34], apert: 0.03 },
     // from beside the knight: a line of light stands up out of her into the dark over the hall, and she is taken apart
     // under it; the lens goes up the line with what is taken
     { dur: 7, from: [X + 3.4, y0 + 0.95, Z + 8.6, X, y0 + 3.1, Z, 42], to: [X + 2.6, y0 + 0.7, Z + 13, X, y0 + 6.2, Z, 50] },
@@ -335,13 +336,12 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     shots, land: 2.4,
     title: { from: T[3] + 1.1, to: T[3] + 5.2, head: 'Vigil Ended', sub: '' },
     lines: [[T[1] + 0.9, T[1] + 0.9 + SAY.unmade[0], SAY.unmade[1]]],
-    begin() { Music.cue('unmade', { air: 1, tune: 1, nave: 0.5 }); stand(h, nav, kx, kz); hold(true); FoeBar.foe = null; b.star = b.starTo = 0.6; b.wings.open = 0.3; b.wings.beat(1); spit(b, 50); Sound.at('mech_break', X, Z, 1, 0.5); SHAKE.add(0.35); Show.set('fire', 0.4, 2); Show.set('moon', 1.2, 1); },
+    begin() { b.carry(); Music.cue('unmade', { air: 1, tune: 1, nave: 0.5 }); stand(h, nav, kx, kz); hold(true); FoeBar.foe = null; b.star = b.starTo = 0.6; b.wings.open = 0.3; b.wings.beat(1); spit(b, 50); Sound.at('mech_break', X, Z, 1, 0.5); SHAKE.add(0.35); Show.set('fire', 0.4, 2); Show.set('moon', 1.2, 1); },
     cues: [
       [1.1, () => spit(b, 18)],
-      [2.2, () => { FX.dustRing(X, y0, Z + 1.5, 1.2, 12, 1.5); Sound.at('giant_step', X, Z, 1, 0.6); SHAKE.add(0.3); spit(b, 14); }],
-      [3.05, () => { knelt = true; b.wings.open = 0; b.rig.play('kneel_idle2', { fade: 0.7 }); }],
+      [2.29 / SLOW, () => { knelt = true; b.wings.open = 0; b.rig.play('kneel_idle2', { fade: 0.7 }); }],
+      [KNEES, () => { FX.dustRing(X, y0, Z + 1.5, 1.2, 12, 1.5); Sound.at('giant_step', X, Z, 1, 0.6); SHAKE.add(0.3); spit(b, 14); }],
       [T[1] + 0.9, () => { Sound.say('vo_unmade'); }],
-      [T[1] + 1.1, () => { b.plant(LEAN); }],
       [T2 + LIGHT, () => {
         const p = b.rig.at('torso', _v, 0, 0.2, 0);
         beam = VFX.spawn('arrive', p.x, y0 + HIGH, p.z, 0, WIDE, HIGH, WIDE, LEFT - LIGHT + 0.8);
@@ -353,6 +353,7 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
       [T2 + LEFT, () => { Show.set('moon', 1.3, 0.6); }],
     ],
     tick(t, dt) {
+      b.ending(t);
       const q = t - T2, k = gone(t);
       if (t < T2 + LIGHT) b.star = b.starTo = 0.25 + 0.5 * Math.abs(Math.sin(t * 19) * Math.sin(t * 6.3)) * sat(1 - t / (T2 + LIGHT) * 0.5);
       uBoss.value.x = k;
@@ -378,7 +379,7 @@ export function keeperUnmade(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece
     end(skipped) {
       if (skipped) { Sound.hush('vo_unmade'); Music.skip(); }
       if (beam && beam.live) VFX.kill(beam);
-      uBoss.value.x = 1; b.plant(LEAN); b.finish();
+      uBoss.value.x = 1; b.plant(); b.finish();
       stand(h, nav, kx, kz); hold(false); FoeBar.foe = null; Show.rest();
     },
   };

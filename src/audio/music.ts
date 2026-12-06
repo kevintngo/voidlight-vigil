@@ -10,6 +10,8 @@
 import { Sound } from './sound';
 
 const BASE = import.meta.env.BASE_URL + 'assets/music/';
+/** A set that takes over from a cue is eased in over this long: begun at full, part-way through a ring, it clicks. */
+const EASE = 0.008;
 /** How much of each layer is heard (0..1); a layer not named is silent. */
 export type Mix = Record<string, number>;
 interface SetDef { kind: 'set'; files: Record<string, string>; period: number; lead: number }
@@ -129,7 +131,7 @@ export const Music = {
     src.start(now, late);
     if (def.tail === 'cut') { amp.gain.setValueAtTime(1, thenAt - 0.01); amp.gain.linearRampToValueAtTime(0, thenAt + 0.05); src.stop(thenAt + 0.1); }
     this.cueOn = { name, def, src, amp, t0, thenAt, mix };
-    this.next = this.start(then, mix, thenAt, 0);
+    this.next = this.start(then, mix, thenAt, EASE);
   },
   /** The scene was cut short: its cue goes out, and what was to follow it comes in now. */
   skip(): void {

@@ -1,7 +1,6 @@
 // What Ondine sends at the knight that is not her blade. In Evensong these were light and water; here each is a thing
 // with weight, made of what the hall is made of:
-//   a ring   the snow a blow throws off the floor (the leap), or the wind off her wings driving it (the Gale): a low
-//            wall of it going out all round. Roll through it.
+//   a ring   the snow a blow throws off the floor (the leap): a low wall of it going out all round. Roll through it.
 //   blades   blades of her wings, broken off and hung in the air round her, and loosed at him one after another (the
 //            Volley)
 //   a crest  ice that runs out over the floor from her low sweep, the width of the hall (the Rime). Roll through it.

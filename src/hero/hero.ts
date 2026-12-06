@@ -61,7 +61,8 @@ export interface HeroIntent {
 }
 
 /** Someone a blow or the eye may be held on (the foes' own list is made of these). */
-export interface LockMark { x: number; y: number; z: number; r: number; alive: boolean; awake: boolean; def?: { height: number } }
+/** (`aloft`: how far off the floor it has gone, above where it stands: a leap) */
+export interface LockMark { x: number; y: number; z: number; r: number; alive: boolean; awake: boolean; def?: { height: number }; aloft?: number }
 
 /**
  * Soulslike play: every number of feel in one place (after Evensong's, where the reasons are written down). Speeds in

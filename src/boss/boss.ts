@@ -14,7 +14,7 @@
 // meets the floor in a live stroke is the slam, there and then. The world answers her: the floor under each foot,
 // the stone where the blade comes down, the lens. And she pays for what she commits to: on her knees after the cleave,
 // on one knee when her poise is broken.
-import { Euler, Group, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
+import { Group, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 import { Sound } from '../audio/sound';
 import { Clock } from '../core/clock';
 import { R, RS, TAU, angDiff, clamp, damp, lerp, sat } from '../core/math';
@@ -81,12 +81,50 @@ const HOLD = { blade: [-0.0841, -0.3315, 0.9397], flat: [0.7224, -0.6698, -0.171
 const GRIP = 0.07, LEFT = 0.14, BASE = 0.34, TIP = 1.65;
 const BROAD: readonly (readonly [number, number])[] = [[TIP, 0.02], [1.45, 0.085], [1.15, 0.125], [0.75, 0.135]];
 
+/**
+ * HER LAST ACT WITH IT (Kevin, 2026-12-06: "when she dies, the animation where she puts her sword down looks off": it
+ * lay in her fist until she knelt, and was then turned over and stood in the floor by nobody, a step from her). It is
+ * done as Evensong's Cantor does it: the sword is in her fist until it stands in the floor. From the first frame of her
+ * end the scene has the blade, and her right arm goes with its grip, the fist closed on it in every frame:
+ *   .. TAKE      it is where the capture's own fist has it (she reels from the blow)
+ *   .. OVER      she lifts the hilt while the blade goes over OUTWARD, to her right, until it hangs point down
+ *   .. HANG      and brings it over the place beside her where it will stand, its point a hand off the floor
+ *   DROP .. LAND her knees give, and her falling weight drives it into the floor
+ *   .. SLIPS     she hangs from its grip by that one hand, on her knees beside it; the hand slips, three times
+ *   OFF          and comes off: the arm falls, and hangs (a weight on a string from her shoulder), and her head sinks
+ * The grip is never taken further from her shoulder than her arm reaches: where she cannot reach, the sword waits.
+ * (Seconds into her end, as the scene counts them.)
+ */
+const TAKE = 0.6, OVER = 2.0, HANG = 2.2, DROP = 2.4, LAND = 2.9, SLIPS = [5.15, 5.55, 5.9] as const, OFF = 6.2;
+/** Where it stands: its grip so far to her right of where she kneels and so far ahead of it, so high off the floor (m); its head leaning toward her (rad). It is in the floor by what is left of its length: a blow meant to go in. */
+const PUT = { right: 1.85, ahead: -0.1, up: 4.7, lean: 0.07 } as const;
+interface Last {
+  /** seconds into her end */
+  t: number;
+  /** the sword in her right hand's frame, as every capture carries it; her hand in the sword's, the blade leaving it by the thumb and by the little finger, and the line of the hand in each; which she has (0..1) and is coming to; how far her elbow has been carried round */
+  hold: Matrix4; fist: Quaternion[]; along: Vector3[]; over: number; overTo: number; elbow: number;
+  /** the blade's way over: level and outward (a little above level), then as it will stand; how far it has been turned about its own length, so far */
+  out: Vector3; down: Vector3; turn: number;
+  /** how it stands (its place, its turn), the same a hand above the floor, and where the fist is on it in each */
+  pb: Vector3; qb: Quaternion; fb: Vector3; fh: Vector3;
+  /** her shoulder to the middle of her fist, the arm all but straight (m) */
+  reach: number;
+  wet: boolean; landed: boolean; done: boolean;
+  /** the arm let go: the string's angle from the plumb line and its speed, as it was let go, its length, which way out it swung; and how the hand was turned then */
+  arm: { on: boolean; phi: number; w: number; phi0: number; len: number; x: number; z: number; q: Quaternion };
+  /** (development) how far the wrist is bent off its rest at the worst, and when; how far the arm was short of the grip at the worst */
+  strain: number; strainT: number; short: number;
+}
+
 type State = 'asleep' | 'idle' | 'walk' | 'turn' | 'attack' | 'stagger' | 'scene' | 'dying' | 'dead';
 type Stage = 'idle' | 'windup' | 'active' | 'recover';
 
 const _v = new Vector3(), _w = new Vector3(), _a = new Vector3(), _b = new Vector3(), _t = new Vector3(), _d = new Vector3(), _ax = new Vector3(), _g = new Vector3(), _f = new Vector3(), _e0 = new Vector3(), _e1 = new Vector3();
 const _ia = new Vector3(), _ib = new Vector3(), _ic = new Vector3(), _iu = new Vector3(), _iv = new Vector3(), _ix = new Vector3();
 const _r = new Quaternion(), _pw = new Quaternion(), _rot = new Quaternion(), _m = new Matrix4();
+const _la = new Vector3(), _lb = new Vector3(), _lc = new Vector3(), _ld = new Vector3(), _le = new Vector3(), _ls = new Vector3(), _qa = new Quaternion(), _qm = new Quaternion(), _qd = new Quaternion(), _qn = new Quaternion(), _qh = new Quaternion(), _qc = new Quaternion(), _qf = new Quaternion();
+const AHEAD = new Vector3(0, 0, 1);
+const smoother = (x: number): number => { const u = sat(x); return u * u * u * (u * (u * 6 - 15) + 10); };
 const UP = new Vector3(0, 1, 0);
 const COLD = [0.56, 0.8, 1] as const, CHIP = [2.2, 4.4, 6.4] as const;
 const smooth = (x: number): number => { const u = sat(x); return u * u * (3 - 2 * u); };
@@ -133,6 +171,8 @@ export class Keeper implements Mind {
   star = 0; starTo = 0;
   /** how far off the floor the whole of her is carried (a scene) */
   lift = 0;
+  /** How far off the floor a leap has taken her (the eye that is held on her goes up with her). */
+  get aloft(): number { return this.flying ? Math.max(0, this.rig.lift) : 0; }
   /** how far into the floor the point of her blade may go (m): nothing, but where a scene means it to go in */
   bite = 0;
   readonly rig = new Rig(); readonly wings: Wings; readonly frost: Frost;
@@ -170,7 +210,7 @@ export class Keeper implements Mind {
   private trail = new Trail(); private clock = 0;
   private foot = [{ y: 0, down: true }, { y: 0, down: true }];
   private lamp: LightSrc;
-  private fall: { t: number; p0: Vector3; q0: Quaternion; p1: Vector3; q1: Quaternion } | null = null;
+  private act: Last | null = null;
 
   constructor(x: number, z: number, yaw: number, private nav: NavField) {
     this.x = this.okX = x; this.z = this.okZ = z; this.yaw = yaw; this.y = this.ground = nav.height(x, z);
@@ -325,45 +365,161 @@ export class Keeper implements Mind {
   fight(wait = 0.9): void {
     this.abortMove(); this.state = 'idle'; this.safe = false; this.st = 0; this.breath = wait; this.lift = 0; this.poise = POISE; this.poiseWait = 0; this.staggered = false; this.vel.x = this.vel.z = 0; this.planT = 0;
     this.rig.play('idle', { fade: 0.5 });
-    // broken open, she opens with the Gale
-    if (this.phase === 2 && !this.opened) { this.opened = true; this.forced = 'gale'; this.breath = Math.max(wait, 1.6); }
+    // broken open, she opens with the Volley: blades off the wings she has just spread
+    if (this.phase === 2 && !this.opened) { this.opened = true; this.forced = 'volley'; this.breath = Math.max(wait, 1.6); }
   }
   /** She leaves off whatever she was at and only watches for `wait` seconds (the knight is down, and is being given back). */
   rest(wait: number): void { if (!this.alive || this.state === 'scene') return; this.abortMove(); this.frost.clear(); if (this.state !== 'stagger') { this.state = 'idle'; this.rig.play('idle', { fade: 0.5 }); } this.breath = Math.max(this.breath, wait); this.vel.x = this.vel.z = 0; }
   /** Stand her somewhere, facing some way. */
   put(x: number, z: number, yaw: number): void { this.x = x; this.z = z; this.yaw = yaw; this.y = this.ground = this.nav.height(x, z); this.rig.stand(x, this.y + this.lift, z, yaw); this.wings.teleport(); this.e.set = false; }
   /**
-   * She lets the sword go: it comes down point first a step before her right hand and stands in the floor, leaning,
-   * turned `yaw` about the world's up. `now`: it is simply there (a scene skipped).
+   * Her end begins: the sword becomes the scene's, where it is in her fist (HER LAST ACT WITH IT, above). She must be
+   * standing where she will kneel, facing as she will.
    */
-  plant(yaw = R(TAU), now = false): void {
-    const S = this.sword, K = this.rig.K, lean = 0.17;
-    if (!this.planted) {
-      this.rig.root.updateMatrixWorld(true);
-      const p0 = S.getWorldPosition(new Vector3()), q0 = S.getWorldQuaternion(new Quaternion()), hd = this.rig.at('handR', _v);
-      let x = hd.x + Math.sin(this.yaw) * 1.2, z = hd.z + Math.cos(this.yaw) * 1.2;
-      if (!this.nav.isGround(x, z)) { x = this.x; z = this.z; }
-      this.stood.set(x, this.ground, z);
-      // (its own length runs along +z: that is turned to the floor, and leans as a thing that was let fall)
-      const q1 = new Quaternion().setFromEuler(new Euler(Math.PI / 2 - lean, yaw, 0, 'YXZ')), dir = new Vector3(0, 0, 1).applyQuaternion(q1);
-      const p1 = new Vector3(x, this.ground - 0.28, z).addScaledVector(dir, -TIP * K);
-      this.planted = true; this.rig.b.handR.remove(S); scene.add(S); S.scale.setScalar(K); S.position.copy(p0); S.quaternion.copy(q0);
-      this.fall = { t: 0, p0, q0, p1, q1 };
-    }
-    if (now && this.fall) { S.position.copy(this.fall.p1); S.quaternion.copy(this.fall.q1); S.updateMatrixWorld(true); this.fall = null; }
+  carry(): void {
+    if (this.act) return;
+    const S = this.sword, K = this.rig.K, B = this.rig.b, g = this.ground;
+    this.rig.root.updateMatrixWorld(true);
+    const p = S.getWorldPosition(new Vector3()), q = S.getWorldQuaternion(new Quaternion());
+    S.updateMatrix(); const hold = S.matrix.clone();
+    B.handR.remove(S); scene.add(S); S.scale.setScalar(K); S.position.copy(p); S.quaternion.copy(q); S.updateMatrixWorld(true);
+    this.planted = true;
+    // how it will stand: its head leans toward her, its flat faces the way she does
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), rx = -cy, rz = sy;
+    const up = new Vector3(-rx * Math.sin(PUT.lean), Math.cos(PUT.lean), -rz * Math.sin(PUT.lean)), down = up.clone().negate();
+    const flat = new Vector3(sy, 0, cy); flat.addScaledVector(down, -flat.dot(down)).normalize();
+    const qb = new Quaternion().setFromRotationMatrix(_m.makeBasis(new Vector3().crossVectors(flat, down), flat, down));
+    const fb = new Vector3(this.x + rx * PUT.right + sy * PUT.ahead, g + PUT.up, this.z + rz * PUT.right + cy * PUT.ahead), pb = fb.clone().addScaledVector(down, -GRIP * K);
+    // (where it goes into the floor; and how far it must be lifted along itself for its point to be a hand above that)
+    this.stood.copy(pb).addScaledVector(down, (pb.y - g) / up.y);
+    const deep = g - (pb.y + down.y * TIP * K), fh = fb.clone().addScaledVector(up, (deep + 0.22) / up.y);
+    // (her hand in the sword's frame, either way round; and the line of the hand, wrist to knuckles, in each)
+    const f0 = new Quaternion().setFromRotationMatrix(hold).invert(), fist = [f0, new Quaternion().setFromAxisAngle(UP, Math.PI).multiply(f0)];
+    const along = fist.map((q) => new Vector3(HOLD.palm[0], HOLD.palm[1], HOLD.palm[2]).normalize().applyQuaternion(q));
+    const l1 = B.armR.getWorldPosition(_la).distanceTo(B.foreR.getWorldPosition(_lb)), l2 = _lb.distanceTo(B.handR.getWorldPosition(_lc));
+    this.act = {
+      t: 0, hold, fist, along, over: 0, overTo: 0, elbow: 0, out: new Vector3(rx, 0.3, rz).normalize(), down, turn: 0, pb, qb, fb, fh,
+      reach: (l1 + l2 + Math.hypot(HOLD.palm[0], HOLD.palm[1], HOLD.palm[2]) * K) * 0.96, wet: false, landed: false, done: false,
+      arm: { on: false, phi: 0, w: 0, phi0: 1, len: 1, x: 1, z: 0, q: new Quaternion() }, strain: 0, strainT: 0, short: 0,
+    };
   }
-  private planting(dt: number): void {
-    const F = this.fall, S = this.sword; if (!F) return;
-    F.t += dt / 0.6;
-    const u = sat(F.t);
-    // (it tips over as it is let go, and then goes down all at once)
-    S.position.lerpVectors(F.p0, F.p1, u * u * u); S.quaternion.slerpQuaternions(F.q0, F.q1, smooth(u * 1.5)); S.updateMatrixWorld(true);
-    if (u < 1) return;
-    this.fall = null;
-    const x = this.stood.x, z = this.stood.z, g = this.ground;
-    for (let i = FX.n(46); i > 0; i--) { const a = R(TAU), v = R(1.5, 6); FX.add.spawn(x + Math.cos(a) * 0.3, g + 0.1, z + Math.sin(a) * 0.3, Math.cos(a) * v, R(2, 9), Math.sin(a) * v, R(0.5, 1.3), R(0.04, 0.08), CHIP[0], CHIP[1], CHIP[2], 13, 0.3, g, 0); }
-    FX.dustRing(x, g, z, 1.1, 12, 1.5); FX.sparks(x, g + 0.2, z, 0, 1, 0, 26, 9, 1, g, 1, [COLD[0] * 2.4, COLD[1] * 2.4, COLD[2] * 2.4]); rime(x, g + 0.02, z, 3.6, 14, 1);
-    Sound.at('ice_hit', x, z, 1, R(0.8, 0.88)); Sound.at('brute_slam', x, z, 0.7, R(0.85, 0.95)); SHAKE.add(0.16);
+  /** How far into her end she is (the scene that plays it says, every frame). */
+  ending(t: number): void { if (this.act) this.act.t = t; }
+  /** The sword is simply where her end leaves it, stood in the floor beside where she knelt (a scene skipped, or none played). */
+  plant(): void {
+    this.carry();
+    const L = this.act!, S = this.sword;
+    S.position.copy(L.pb); S.quaternion.copy(L.qb); S.updateMatrixWorld(true); L.landed = L.done = true;
+  }
+  /**
+   * Her right hand closed on the sword's grip at `at` (the world). The arm is bent and swung to bring it there, and
+   * the fist is turned about the grip until the hand lies as nearly along the forearm as a fist on that grip can.
+   * A fist holds a grip one of two ways round: with the blade leaving it by the thumb, as she has fought, or by the
+   * little finger, as anyone holds a sword that stands point down and is hung from. It is whichever bends the wrist
+   * less, and it changes over as the blade goes over (the hand rolls on the forearm, as a hand taking a new hold does);
+   * and the elbow is carried a little round, about the line from shoulder to wrist, to where the wrist is bent least.
+   * Returns how far the wrist is still bent (rad).
+   */
+  private grasp(L: Last, at: Vector3, dt: number): number {
+    const B = this.rig.b, K = this.rig.K, S = this.sword, P = HOLD.palm, bend = [0, 0], turn = [0, 0];
+    /** for the forearm as it is (turned `phi` more about `_lc`): how far each hold bends the wrist, and how each is turned about the grip */
+    const fit = (phi: number): void => {
+      const f = _lb.subVectors(B.handR.getWorldPosition(_le), B.foreR.getWorldPosition(_ls)).normalize(); if (phi) f.applyAxisAngle(_lc, phi);
+      f.applyQuaternion(_qc.copy(S.quaternion).invert());
+      for (let g = 0; g < 2; g++) {
+        const a = L.along[g];
+        turn[g] = Math.atan2(f.y, f.x) - Math.atan2(a.y, a.x);
+        bend[g] = Math.acos(clamp(a.z * f.z + Math.hypot(a.x, a.y) * Math.hypot(f.x, f.y), -1, 1));
+      }
+    };
+    /** the fist's turn in the world for that, into _qh; and the arm brought to it */
+    const put = (): void => {
+      for (let g = 0; g < 2; g++) (g ? _qm : _qh).copy(S.quaternion).multiply(_qf.set(0, 0, Math.sin(turn[g] / 2), Math.cos(turn[g] / 2))).multiply(L.fist[g]);
+      _qh.slerp(_qm, smooth(L.over));
+      reach(B.armR, B.foreR, B.handR, _le.set(P[0], P[1], P[2]).multiplyScalar(-K).applyQuaternion(_qh).add(at));
+    };
+    for (let i = 0; i < 3; i++) { fit(0); put(); }
+    // (which way round: the one that bends the wrist less, and not changed for a little)
+    if (bend[1] < bend[0] - 0.14) L.overTo = 1; else if (bend[0] < bend[1] - 0.14) L.overTo = 0;
+    L.over = clamp(L.over + (L.overTo ? dt : -dt) / 0.24, 0, 1);
+    // (the elbow: tried a step at a time either way; a turn costs a little of itself, so it is not made for nothing)
+    _lc.subVectors(B.handR.getWorldPosition(_le), B.armR.getWorldPosition(_ls)).normalize();
+    let best = 0, cost = Infinity;
+    for (let k = -6; k <= 6; k++) { const phi = k * 0.15; fit(phi); const c = bend[L.overTo] + 0.3 * Math.abs(phi); if (c < cost) { cost = c; best = phi; } }
+    L.elbow = dt > 0 ? damp(L.elbow, best, 5, dt) : best;
+    if (Math.abs(L.elbow) > 1e-3) turnBone(B.armR, _rot.setFromAxisAngle(_lc, L.elbow));
+    for (let i = 0; i < 2; i++) { fit(0); put(); }
+    B.foreR.getWorldQuaternion(_qn); B.handR.quaternion.copy(_qn.invert().multiply(_qh)); B.handR.updateMatrixWorld(true);
+    const bent = lerp(bend[0], bend[1], L.over);
+    return bent;
+  }
+  /** Every frame of her end, after the capture's pose is on her joints: where the sword is, and what her right arm does about it. */
+  private lastAct(dt: number): void {
+    const L = this.act; if (!L || L.done) return;
+    const t = L.t, S = this.sword, K = this.rig.K, B = this.rig.b, rig = this.rig, g = this.ground;
+    const sh = B.armR.getWorldPosition(_la);
+    if (!L.landed) {
+      // where the capture's own fist would have it
+      _m.multiplyMatrices(B.handR.matrixWorld, L.hold).decompose(_lb, _qa, _ls);
+      // ---- its turn: from there by way of level and outward to how it will stand, and about its own length as it goes
+      const ko = smoother((t - TAKE) / (OVER - TAKE)), dir = _lc.copy(AHEAD).applyQuaternion(_qa);
+      _qm.setFromUnitVectors(dir, L.out).multiply(_qa); _qd.setFromUnitVectors(L.out, L.down).multiply(_qm);
+      const a1 = dir.angleTo(L.out), a2 = L.out.angleTo(L.down), split = clamp(a1 / (a1 + a2), 0.1, 0.9);
+      _qc.copy(_qd).invert().multiply(L.qb);
+      let turn = 2 * Math.atan2(_qc.z, _qc.w); turn -= Math.round((turn - L.turn) / TAU) * TAU; L.turn = turn;
+      if (ko < split) S.quaternion.copy(_qa).slerp(_qm, ko / split); else S.quaternion.copy(_qm).slerp(_qd, (ko - split) / (1 - split));
+      S.quaternion.multiply(_qf.set(0, 0, Math.sin(turn * ko / 2), Math.cos(turn * ko / 2)));
+      // ---- where her fist is wanted: up to the place over the floor, then down with her
+      const at = _ld.set(0, 0, GRIP * K).applyQuaternion(_qa).add(_lb);
+      if (t < DROP) at.lerp(L.fh, smoother((t - TAKE) / (HANG - TAKE))); else at.lerpVectors(L.fh, L.fb, Math.pow(sat((t - DROP) / (LAND - DROP)), 1.6));
+      // ... and no further from her shoulder than her arm reaches (until it hangs over its place: from there it goes
+      // straight down, and an arm a hand short of it is not seen; a blade dragged sideways through the floor would be)
+      at.sub(sh); const far = at.length(), free = sat((t - HANG) / (DROP - HANG)); if (far > L.reach) at.multiplyScalar(lerp(L.reach / far, 1, free)); at.add(sh);
+      // (and as she drops it goes down no slower than her fist takes it: her weight drives it, it does not follow her down)
+      if (t >= DROP) { const hx = at.x - sh.x, hz = at.z - sh.z, up2 = L.reach * L.reach - hx * hx - hz * hz; if (up2 > 0 && at.y > sh.y + Math.sqrt(up2)) at.y = Math.max(L.fb.y, sh.y + Math.sqrt(up2)); }
+      S.position.copy(at).addScaledVector(_lc.copy(AHEAD).applyQuaternion(S.quaternion), -GRIP * K); S.updateMatrixWorld(true);
+      // (nothing of it goes under the floor until it is driven there)
+      if (t < DROP) { const low = this.lowest(_lc).y; if (low < g + 0.05) { S.position.y += g + 0.05 - low; S.updateMatrixWorld(true); } }
+      const tipY = this.tip(_lc).y, x = this.stood.x, z = this.stood.z;
+      if (!L.wet && t >= DROP && tipY < g) {                              // the point meets the floor
+        L.wet = true;
+        FX.sparks(x, g + 0.2, z, 0, 1, 0, 26, 9, 1, g, 1, [COLD[0] * 2.4, COLD[1] * 2.4, COLD[2] * 2.4]);
+        Sound.at('ice_hit', x, z, 1, R(0.8, 0.88)); SHAKE.add(0.1);
+      }
+      if (t >= LAND) {                                                    // it is as deep as it goes
+        L.landed = true; S.position.copy(L.pb); S.quaternion.copy(L.qb); S.updateMatrixWorld(true);
+        for (let i = FX.n(46); i > 0; i--) { const a = R(TAU), v = R(1.5, 6); FX.add.spawn(x + Math.cos(a) * 0.3, g + 0.1, z + Math.sin(a) * 0.3, Math.cos(a) * v, R(2, 9), Math.sin(a) * v, R(0.5, 1.3), R(0.04, 0.08), CHIP[0], CHIP[1], CHIP[2], 13, 0.3, g, 0); }
+        FX.dustRing(x, g, z, 1.1, 12, 1.5); rime(x, g + 0.02, z, 3.6, 14, 1);
+        Sound.at('brute_slam', x, z, 0.7, R(0.85, 0.95)); SHAKE.add(0.16);
+      }
+    }
+    // ---- her right arm
+    const fist = S.localToWorld(_ld.set(0, 0, GRIP));
+    if (t < OFF) {
+      // (each slip takes the grip a little out of her fist, toward her and down, and lets her down a little)
+      let n = 0; for (const s of SLIPS) n += smooth((t - s) / 0.14);
+      if (n > 0) { const hx = sh.x - fist.x, hz = sh.z - fist.z, hl = Math.hypot(hx, hz) || 1; fist.x += hx / hl * 0.11 * n; fist.z += hz / hl * 0.11 * n; fist.y -= 0.08 * n; }
+      const short = Math.max(0, fist.distanceTo(sh) - L.reach / 0.96); if (short > L.short) L.short = short;
+      const bent = this.grasp(L, fist, dt); if (bent > L.strain) { L.strain = bent; L.strainT = t; }
+      if (L.landed) { rig.bow = damp(rig.bow, 0.05 + 0.035 * n, 5, dt); rig.nod = damp(rig.nod, 0.16 + 0.07 * n, 5, dt); }
+      return;
+    }
+    // let go: the hand falls from where it is, slowly at first and then fast, comes down beside her, and hangs as the capture has it
+    const A = L.arm, mine = B.handR.getWorldPosition(_lb), own = B.handR.getWorldQuaternion(_qa);
+    if (!A.on) {
+      this.grasp(L, fist, 0); const w = B.handR.getWorldPosition(_lc), ex = w.x - sh.x, ey = w.y - sh.y, ez = w.z - sh.z, l = Math.hypot(ex, ey, ez) || 1, h = Math.hypot(ex, ez);
+      A.on = true; A.len = l; A.phi = A.phi0 = Math.max(0.02, Math.acos(clamp(-ey / l, -1, 1))); A.w = 0; if (h > 1e-4) { A.x = ex / h; A.z = ez / h; }
+      B.handR.getWorldQuaternion(A.q);
+    }
+    // (an arm held above the shoulder does not balance there like a rod stood on end: its elbow gives at once)
+    A.w += (-8.5 * (Math.sin(A.phi) + 0.6 * Math.max(0, -Math.cos(A.phi))) - 1.7 * A.w) * dt; A.phi += A.w * dt;
+    if (A.phi < -0.1) { A.phi = -0.1; A.w = Math.abs(A.w) * 0.25; }
+    const k = smoother(1 - A.phi / A.phi0), sn = Math.sin(A.phi), len = lerp(A.len, sh.distanceTo(mine), k) * (1 - 0.4 * sn * sn), s = sn * len;
+    // (on the way down the string is shorter: the elbow leads, the hand comes down near her and is not swung round at arm's length)
+    reach(B.armR, B.foreR, B.handR, _ld.set(sh.x + A.x * s, sh.y - Math.cos(A.phi) * len, sh.z + A.z * s).lerp(mine, k));
+    B.foreR.getWorldQuaternion(_qn); B.handR.quaternion.copy(_qn.invert().multiply(_qh.copy(A.q).slerp(own, k))); B.handR.updateMatrixWorld(true);
+    rig.bow = damp(rig.bow, 0.22, 2.2, dt); rig.nod = damp(rig.nod, 0.52, 2.6, dt);
+    if (k > 0.999 && Math.abs(A.w) < 0.05 && t > OFF + 3) L.done = true;
   }
   /**
    * The knight fell to her and the fight is begun again from nothing (development; the Vigil itself gives the knight
@@ -387,7 +543,6 @@ export class Keeper implements Mind {
   step(dt: number, h: Hero): void {
     this.hero = h;
     this.frost.update(dt, h, this.ground);
-    this.planting(dt);
     if (this.state === 'dead') return;
     const rig = this.rig;
     this.wings.visible = rig.root.visible;
@@ -418,6 +573,7 @@ export class Keeper implements Mind {
     rig.stand(this.x, this.y, this.z, this.yaw);
     this.posture(dt);
     this.leftHand(dt);
+    this.lastAct(dt);
     if (this.touch && (this.armed || this.spent) && this.tip(_t).y <= this.ground + RIDE + 0.22) this.touchDown(h);
     this.cut(dt, h);
     this.dress(dt, own);
@@ -717,13 +873,6 @@ export class Keeper implements Mind {
   beat(strength: number): void {
     this.wings.beat(strength);
     Sound.at('ice_swing', this.x, this.z, 0.5 + 0.5 * strength, R(0.5, 0.56));
-  }
-  /** The Gale: a beat of her wings drives a wall of snow out over the floor, all round her. */
-  galeRing(): void {
-    this.beat(1);
-    this.frost.ring(this.x, this.z, { speed: 8, max: 22, damage: DAMAGE.gale, r0: 1.6, band: 0.4, high: 1.25 });
-    FX.dustRing(this.x, this.ground, this.z, 1.8, 14, 1.3); SHAKE.add(0.1 * this.near(this.hero!, this.x, this.z));
-    Sound.at('skybreak_launch', this.x, this.z, 0.55, R(0.8, 0.9));
   }
   /** The Volley: blades break off her wings and hang in the air round her; then they are loosed. */
   volleyCast(): void { this.beat(0.6); this.frost.volley(this.hp < this.hpMax * 0.25 ? 8 : 7, DAMAGE.volley, this.x, this.ground, this.z, this.yaw); }

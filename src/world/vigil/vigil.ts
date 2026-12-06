@@ -198,14 +198,21 @@ const icePatch: Patch = {
   fsPars: /* glsl */ `
 #define VG_ICE
 uniform sampler2D tVgBack; uniform vec2 uVgRes;
-float vgIce = 0., vgFrost = 0.;
+float vgIce = 0., vgFrost = 0.; vec3 vgAt;
 float vgCrack(vec3 p){ float a = fn(p.xy*2.1 + p.z*1.3), b = fn(p.zy*2.7 + p.x*1.9 + 5.); return pow(1. - abs(a + b - 1.), 9.); }
 `,
   fsAlbedo: /* glsl */ `{
     vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
     // what of this is ice: whatever was painted the blue of it (the rock it stands in and the snow on it are grey)
     vgIce = smoothstep(.1, .3, (mx - mn)/max(mx, .02))*smoothstep(.0, .05, min(c.b, c.g) - c.r)*smoothstep(.06, .2, mx);
-    float fr = fn(vWPos.xz*2.3 + vWPos.y*1.7)*.55 + fn(vWPos.xy*8.7 + vWPos.z*4.1)*.45;
+    // (its frost and its old breaks are where they are in the world; in ice that is carried they are where they are in
+    // the ice, or they would stand still as it went through them: VG_CARRIED, and vgOwn is the place in it, in metres)
+    #ifdef VG_CARRIED
+    vgAt = vgOwn;
+    #else
+    vgAt = vWPos;
+    #endif
+    float fr = fn(vgAt.xz*2.3 + vgAt.y*1.7)*.55 + fn(vgAt.xy*8.7 + vgAt.z*4.1)*.45;
     // frost keeps to the edges and the tops, and lies in patches on the faces
     vgFrost = smoothstep(.5, .78, fr + (mx - .55)*.5);
     diffuseColor.rgb = mix(c, mix(vec3(.04, .065, .085), vec3(.5, .56, .63), vgFrost), vgIce);
@@ -230,7 +237,7 @@ float vgCrack(vec3 p){ float a = fn(p.xy*2.1 + p.z*1.3), b = fn(p.zy*2.7 + p.x*1
     vec3 vgBack = vec3(texture2D(tVgBack, clamp(vgUv + vgOff*.92, .003, .997)).r, texture2D(tVgBack, clamp(vgUv + vgOff, .003, .997)).g, texture2D(tVgBack, clamp(vgUv + vgOff*1.09, .003, .997)).b);
     // ---- and what is in it: cracks and old breaks, a hand and a forearm down
     vec3 vgW = normalize(vWPos - cameraPosition);
-    float vgIn = vgCrack(vWPos + vgW*.16)*.7 + vgCrack(vWPos*.6 + vgW*.34 + 9.)*.5;
+    float vgIn = vgCrack(vgAt + vgW*.16)*.7 + vgCrack(vgAt*.6 + vgW*.34 + 9.)*.5;
     vec3 vgAmb = reflectedLight.indirectDiffuse/max(material.diffuseContribution, vec3(.02));
     vec3 vgBody = vgBack*vgAb + (vgThru*vec3(.46, .72, .86) + vgAmb*vec3(.035, .055, .07))*(.22 + vgIn*.9)*(.4 + .6*vgTh);
     float vgT = vgIce*(1. - .82*vgFrost)*(1. - pow(1. - vgNv, 4.)*.8);
@@ -251,6 +258,26 @@ const bannerPatch: Patch = {
     transformed.z += vgK*(sin(position.y*7. - uTime*2.3 + vgPh)*.016 + sin(position.y*3.1 + position.x*5. - uTime*1.25 + vgPh*2.)*.03 + sin(uTime*.8 + vgPh)*.024*(.74 - position.y));
     transformed.x += vgK*sin(position.y*4.3 - uTime*1.7 + vgPh)*.01; }`,
 };
+/**
+ * The ice out of doors holds a light of its own (Kevin, 2026-12-06: "For the crystals outside the temple, let's make
+ * them glow a bit in a color"): a glacier's blue, deepest where a crystal is thickest and along its old breaks, and
+ * breathing slowly, each stand of it in its own time. `GLEAM` is the colour, and how much of it.
+ */
+const GLEAM = [0.016, 0.105, 0.34] as const;
+const iceGlow: Patch = {
+  key: 'vgglow',
+  uniforms: { uVgGleam: { value: new Vector3(GLEAM[0], GLEAM[1], GLEAM[2]) } },
+  fsPars: 'uniform vec3 uVgGleam;',
+  fsLight: /* glsl */ `if (vgIce > .01){
+    float ggNv = saturate(dot(normal, geometryViewDir)), ggTh = .3 + .7*ggNv;
+    vec3 ggW = normalize(vWPos - cameraPosition);
+    float ggIn = vgCrack(vWPos + ggW*.16)*.7 + vgCrack(vWPos*.6 + ggW*.34 + 9.)*.5;
+    float ggBreath = .8 + .2*sin(uTime*.55 + vWPos.x*.21 + vWPos.z*.17);
+    totalEmissiveRadiance += uVgGleam*vgIce*(1. - .8*vgFrost)*(.15 + .85*ggTh*ggTh)*(.6 + 1.25*ggIn)*ggBreath;
+  }`,
+};
+/** The ice that stands out of doors (the keeper's own, her sword and her wings, is not lit from within). */
+const OUTICE = ['ice_spikes', 'ice_spire', 'frozen_fall', 'ice_block_a', 'ice_shards'];
 /** The models that have ice in them. */
 /**
  * What was painted to glow in colours of its own glows as the moon does instead: one cold light, by how bright the
@@ -280,8 +307,12 @@ const ICY = ['ice_spikes', 'ice_spire', 'frozen_fall', 'ice_block_a', 'ice_shard
  * mountains across the valley are shapes; it lies to `FOG_TOP` metres over the hero's head and thins above that
  * (by `FOG_THIN` to the metre), so the sky is seen through it and the horizon is not; `AIR` is how many times over it shows the moon it holds; and
  * `LOW` is how much snow the wind carries along the ground, to a metre.
+ * (Kevin, 2026-12-06: "the snow haze outside is too much. it causes the outside to be too bright and white"; and
+ * then, of a first cut that took nearly half of it away: "we still want some of the snow haze, just do a reduction".
+ * Out of doors there is three quarters of the haze there was, it shows the moon a little less, and three quarters of
+ * the snow blows along the ground: FOG was 0.0105, AIR 1.42, LOW 0.12.)
  */
-const EXPO = 1.3, FOG = 0.0105, FOG_IN = 0.0132, FOG_TOP = 5, FOG_THIN = 0.045, AIR = 1.42, LOW = 0.12;
+const EXPO = 1.3, FOG = 0.0082, FOG_IN = 0.0132, FOG_TOP = 5, FOG_THIN = 0.045, AIR = 1.25, LOW = 0.09;
 let indoors = 0;
 const _fr = new Frustum(), _pm = new Matrix4();
 /** Every frame while the Vigil is played. */
@@ -301,7 +332,7 @@ function keep(dt: number, hero: Hero): void {
   if (!keptFor) {
     keptFor = hero;
     b.onHalf = () => { if (SCENES && !brokenOnce) { brokenOnce = true; Cine.play(keeperBroken(b, hero, nav, HALL)); } else { b.star = b.starTo = 1.7; b.fight(); chill(); } };
-    b.onEnd = () => { if (SCENES) Cine.play(keeperUnmade(b, hero, nav, HALL)); else { b.plant(2.2, true); b.finish(); FoeBar.foe = null; Show.rest(); } };
+    b.onEnd = () => { if (SCENES) Cine.play(keeperUnmade(b, hero, nav, HALL)); else { b.plant(); b.finish(); FoeBar.foe = null; Show.rest(); } };
   }
   b.step(dt, hero);
   if (b.state !== 'asleep' || Cine.on || hero.absent || hero.dead) return;
@@ -488,6 +519,7 @@ export function* buildVigil(): Generator<{ p: number }, LevelResult> {
   // ---- what glows here glows less than it was painted to (it is a dark place), and ice is made ice
   for (const id in GLOW) for (const p of ASSETS[id]?.parts ?? []) { const m = p.mat as MeshStandardMaterial; m.userData.glow0 ??= m.emissiveIntensity; m.emissiveIntensity = (m.userData.glow0 as number) * GLOW[id]; }
   for (const id of ICY) for (const p of ASSETS[id]?.parts ?? []) if (!(p.mat.userData.patches as Patch[]).includes(icePatch)) patch(p.mat, icePatch);
+  for (const id of OUTICE) for (const p of ASSETS[id]?.parts ?? []) if (!(p.mat.userData.patches as Patch[]).includes(iceGlow)) patch(p.mat, iceGlow);
   for (const id of MOONLIT) for (const p of ASSETS[id]?.parts ?? []) if (!(p.mat.userData.patches as Patch[]).includes(moonGlow)) patch(p.mat, moonGlow);
   for (const id of OWNFIRE) for (const p of ASSETS[id]?.parts ?? []) if (!(p.mat.userData.patches as Patch[]).includes(ownFire)) patch(p.mat, ownFire);
   for (const p of ASSETS.banner_pole?.parts ?? []) if (!(p.mat.userData.patches as Patch[]).includes(bannerPatch)) patch(p.mat, bannerPatch);

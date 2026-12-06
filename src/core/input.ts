@@ -242,7 +242,7 @@ export const Input = {
     // the eye: held on whoever the lock is on (from behind the hero, a little above), or coming round behind them when
     // the lock was asked for with no one there to hold
     if (L) {
-      const dx = L.x - hero.x, dz = L.z - hero.z, d = Math.hypot(dx, dz), top = L.y + (L.def?.height ?? 2) * 0.6;
+      const dx = L.x - hero.x, dz = L.z - hero.z, d = Math.hypot(dx, dz), top = L.y + (L.aloft ?? 0) + (L.def?.height ?? 2) * 0.6;   // (the eye goes up with one that leaves the floor)
       this.yaw = angDamp(this.yaw, Math.atan2(dx, dz), 3 + Math.min(d, 8) * 0.6, dt);
       this.pitch = damp(this.pitch, clamp(0.3 - d * 0.012 - Math.atan2(top - (hero.y + 1.5), Math.max(d, 2.5)) * 0.55, -0.35, 0.6), 4, dt);
     } else if (hero.behind > 0) { this.yaw = angDamp(this.yaw, hero.yaw, 14, dt); this.pitch = damp(this.pitch, 0.16, 10, dt); }

@@ -11,6 +11,7 @@
 // A blade can be taken out of the fan (she looses it at the knight: boss.ts), and grows back.
 import { Group, Matrix4, Mesh, Vector3 } from 'three';
 import { ASSETS } from '../engine/assets';
+import { patch, type Patch } from '../engine/materials';
 import { scene } from '../engine/post/pipeline';
 import type { Rig } from './rig';
 
@@ -20,10 +21,30 @@ const smoother = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (
 
 /** The carrier: a frame fixed to her trunk, given by where its origin is from the trunk's joint (the model's own units: up, and behind her back). */
 const CARRIER = [0, 0.315, -0.118] as const;
-/** Rows of blades stand this far behind one another; per side: the long blades, and a row of short ones before their roots. */
-const LAYER = 0.026, N_MAIN = 10, N_SMALL = 4;
+/**
+ * Per side: the long blades, and a row of short ones before their roots. No two blades of a side hang at one depth. A
+ * blade as it was cast is a third as thick as it is wide, and the fan lays each over its neighbours for most of its
+ * length: hung in three rows a hand apart they stood inside one another, and where two faces lie that nearly in one
+ * plane the picture cannot keep to one of them (it flickered between the two as they moved). So every long blade hangs
+ * one `STEP` behind the next, the outermost foremost: the same way round as the fan is cupped and as it folds, so the
+ * order holds from the roots to the points, shut, open and between. And a blade is drawn `THIN` of its cast thickness,
+ * so that one step clears it. The short ones stand before the long (`SMALL`: the hindmost of them; `STEP_SMALL` apart).
+ */
+const N_MAIN = 10, N_SMALL = 4, STEP = 0.025, STEP_SMALL = 0.015, SMALL = -0.042, BACK = 0.06, THIN = 0.32;
 /** How long a blade takes to grow back once it has been loosed (s), and how long it is gone before it starts. */
 const REGROW = 2.6, GONE = 3.2;
+/**
+ * A blade drawn thin is still lit as it was cast. A flattened thing's own faces all turn nearly one way, and ice lit so
+ * goes smooth as glass; so each face answers the light as the casting's did, before it was drawn thin. (How thin an
+ * object is drawn is read off its own frame: across its width against through its thickness.)
+ */
+const asCast: Patch = {
+  key: 'ascast',
+  vsMove: /* glsl */ `#ifndef FLAT_SHADED
+  { float vdThin = length(modelMatrix[2].xyz)/max(length(modelMatrix[0].xyz), 1e-6);
+    if (vdThin < .98) vNormal = normalize(normalMatrix*(objectNormal*vec3(1., 1., vdThin))); }
+#endif`,
+};
 function arch(side: number, u: number, out: number[]): number[] { const a = u * 1.45; out[0] = side * (0.105 + 0.25 * Math.sin(a)); out[1] = 0.03 - 0.17 * (1 - Math.cos(a)); return out; }
 
 interface Plume {
@@ -37,14 +58,14 @@ function layout(): Plume[] {
     for (let i = 0; i < N_MAIN; i++) {
       const u = i / (N_MAIN - 1); arch(side, u, p);
       const len = 1.44 * (1 - 0.4 * Math.pow(u, 1.25)) * (1 + 0.045 * Math.cos(i * Math.PI));
-      out.push({ side, u, x: p[0], y: p[1], z: -(i % 3) * LAYER, len, wide: 0.82 + 0.2 * u,
+      out.push({ side, u, x: p[0], y: p[1], z: -BACK - (N_MAIN - 1 - i) * STEP, len, wide: 0.82 + 0.2 * u,
         open: (5 + 95 * Math.pow(u, 0.92)) * DEG, fold: (178 - 13 * u) * DEG, tiltOpen: (-7 + 21 * u) * DEG, tiltFold: (-21 + 3 * u) * DEG,
         order: u, delay: 1 - u, soft: 0.75 + 0.5 * (len / 1.44) });
     }
     for (let j = 0; j < N_SMALL; j++) {
       const u = 0.08 + 0.8 * j / (N_SMALL - 1); arch(side, u, p);
       const len = 0.7 - 0.27 * u + 0.03 * Math.cos(j * Math.PI);
-      out.push({ side, u, x: p[0], y: p[1] - 0.004, z: LAYER, len, wide: 0.95,
+      out.push({ side, u, x: p[0], y: p[1] - 0.004, z: SMALL + j * STEP_SMALL, len, wide: 0.95,
         open: (5 + 95 * Math.pow(u, 0.92) + 4.5) * DEG, fold: (176 - 13 * u) * DEG, tiltOpen: (-2 + 21 * u) * DEG, tiltFold: (-17 + 3 * u) * DEG,
         order: u, delay: 1 - u * 0.9, soft: 1.25 });
     }
@@ -69,6 +90,7 @@ export class Wings {
   constructor(private rig: Rig) {
     const a = ASSETS.keeper_plume, n = this.n = this.plumes.length;
     this.high = a.info.size[1];
+    for (const p of a.parts) if (!((p.mat.userData.patches as Patch[] | undefined) ?? []).includes(asCast)) patch(p.mat, asCast);
     this.group.matrixAutoUpdate = false; scene.add(this.group);
     for (let k = 0; k < n; k++) {
       const row: Mesh[] = [];
@@ -161,8 +183,8 @@ export class Wings {
       // (one that was loosed is not there, and then grows back from its root)
       let g = 1;
       if (this.gone[k] > 0) { this.gone[k] = Math.max(0, this.gone[k] - dt); g = this.gone[k] > REGROW ? 0 : smoother(1 - this.gone[k] / REGROW); }
-      const sy = (L / this.high) * g, sw = sy * p.wide, e = _m.elements;
-      e[0] = xx * sw; e[1] = xy * sw; e[2] = xz * sw; e[3] = 0; e[4] = dx * sy; e[5] = dy * sy; e[6] = dz * sy; e[7] = 0; e[8] = zx * sw; e[9] = zy * sw; e[10] = zz * sw; e[11] = 0; e[12] = px; e[13] = py; e[14] = pz; e[15] = 1;
+      const sy = (L / this.high) * g, sw = sy * p.wide, st = sw * THIN, e = _m.elements;
+      e[0] = xx * sw; e[1] = xy * sw; e[2] = xz * sw; e[3] = 0; e[4] = dx * sy; e[5] = dy * sy; e[6] = dz * sy; e[7] = 0; e[8] = zx * st; e[9] = zy * st; e[10] = zz * st; e[11] = 0; e[12] = px; e[13] = py; e[14] = pz; e[15] = 1;
       for (const m of this.meshes[k]) { m.visible = g > 0.01; m.matrix.multiplyMatrices(_m, m.userData.at as Matrix4); m.matrixWorld.copy(m.matrix); }
     }
     this.span = span;

@@ -83,7 +83,17 @@ float bossCell(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p
   fsEmissive: 'totalEmissiveRadiance += vec3(.5, .86, 1.)*vdGone*vdGone*6.;',
 };
 /** What she carries is as near whatever lights her as her own ribs are: the same ceiling on what the lamps give it. */
-export const ownIce: Patch = { key: 'bossice', fsLight: 'totalEmissiveRadiance /= 1. + dot(totalEmissiveRadiance, vec3(.3, .5, .2))*1.5;' };
+export const ownIce: Patch = {
+  key: 'bossice',
+  // The place's ice has its frost and its old breaks where they are in the world, as a crystal in the ground may. In a
+  // blade that is carried they would stay where they were as it went through them: a wing opening had its frost
+  // swimming over every blade. Hers are where they are in the ice: `vgOwn` is the place in it, in metres.
+  // (Kevin, 2026-12-06, of the film: "it seems like there was some flickering/z-fighting on the boss's wings".)
+  vsPars: 'varying vec3 vgOwn;',
+  vsMove: 'vgOwn = position*vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));',
+  fsPars: '#define VG_CARRIED\nvarying vec3 vgOwn;',
+  fsLight: 'totalEmissiveRadiance /= 1. + dot(totalEmissiveRadiance, vec3(.3, .5, .2))*1.5;',
+};
 
 /** Fetch the body and what it does. */
 export async function loadKeeper(aniso: number): Promise<void> {
@@ -95,6 +105,8 @@ export async function loadKeeper(aniso: number): Promise<void> {
   ]);
   META = meta;
   for (const k in moves.clips) { const c = moves.clips[k]; CLIPS[k] = { n: c.n, dur: c.dur, loop: !!c.loop, speed: c.speed ?? 0, q: new Float32Array(c.q), hip: new Float32Array(c.hip) }; }
+  // (whoever was captured gathering power shook with it, head and fists, a dozen times a second: she does not)
+  if (CLIPS.powerup) steady(CLIPS.powerup, 0.16);
   gltf.scene.traverse((o) => {
     const me = o as Mesh;
     if (!me.isMesh) return;
@@ -110,6 +122,31 @@ export async function loadKeeper(aniso: number): Promise<void> {
   MODEL = gltf.scene;
 }
 export const keeperReady = (): boolean => !!MODEL;
+/**
+ * Take the tremble out of a capture: every joint's turning, and where the hips are, become their average over a short
+ * while either side (a bell `sigma` seconds wide), so what the body slowly does is kept and what it shivers is not.
+ */
+function steady(c: Clip, sigma: number): void {
+  const n = c.n, per = (n - 1) / c.dur, r = Math.ceil(sigma * per * 3), w: number[] = [];
+  for (let k = -r; k <= r; k++) w.push(Math.exp(-0.5 * (k / (sigma * per)) ** 2));
+  const q0 = c.q.slice(), h0 = c.hip.slice(), q = c.q, hip = c.hip, W = NJ * 4;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < W; j += 4) {
+      const a = i * W + j; let x = 0, y = 0, z = 0, s = 0;
+      for (let k = -r; k <= r; k++) {
+        // (the same turning can be written two ways round: each is added the way round that agrees with this frame's)
+        const b = clamp(i + k, 0, n - 1) * W + j, g = (q0[a] * q0[b] + q0[a + 1] * q0[b + 1] + q0[a + 2] * q0[b + 2] + q0[a + 3] * q0[b + 3] < 0 ? -1 : 1) * w[k + r];
+        x += q0[b] * g; y += q0[b + 1] * g; z += q0[b + 2] * g; s += q0[b + 3] * g;
+      }
+      const l = Math.hypot(x, y, z, s) || 1; q[a] = x / l; q[a + 1] = y / l; q[a + 2] = z / l; q[a + 3] = s / l;
+    }
+    for (let d = 0; d < 3; d++) {
+      let v = 0, t = 0;
+      for (let k = -r; k <= r; k++) { v += h0[clamp(i + k, 0, n - 1) * 3 + d] * w[k + r]; t += w[k + r]; }
+      hip[i * 3 + d] = v / t;
+    }
+  }
+}
 
 const _q = new Quaternion(), _e = new Quaternion();
 const smooth = (x: number): number => x * x * (3 - 2 * x);

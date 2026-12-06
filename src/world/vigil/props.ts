@@ -193,7 +193,8 @@ export function placeProps(nav: NavField): number {
   g('frost_cliff', t1.x - 28, t1.z - 15, 80); g('frost_tree_a', t1.x - 15, t1.z - 17.5, 200); g('frost_tree_b', t1.x + 19, t1.z + 15, 300);
   g('ice_spire', t1.x + 15.5, t1.z + 4.5, 40); g('ice_spire', t1.x - 9.5, t1.z + 15.6, 200, 0.8); g('ice_spikes', t1.x + 9, t1.z + 1.5, 0); g('ice_spikes', t1.x - 3.5, t1.z + 9, 90, 0.8);
   g('ice_spikes', t1.x + 19.5, t1.z - 3.5, 200, 1.2); g('frozen_fall', t1.x + 27.5, t1.z + 0.5, 90, 1, -11); g('astrolabe', t1.x + 13, t1.z + 17, -30); g('star_obelisk', t1.x + 17.5, t1.z - 13.5, -60);
-  g('frozen_knight', t1.x + 6.5, t1.z + 12.5, 150); g('shield_cairn', t1.x - 9, t1.z - 12, 40); g('spear_stand', t1.x + 12.5, t1.z - 17, -30); g('votive_cairn', t1.x - 6, t1.z + 19.5);
+  // (a frozen knight knelt at t1 + (6.5, 12.5) until 2026-12-06: from behind it was a boulder under a cap of snow, and Kevin had it taken away)
+  g('shield_cairn', t1.x - 9, t1.z - 12, 40); g('spear_stand', t1.x + 12.5, t1.z - 17, -30); g('votive_cairn', t1.x - 6, t1.z + 19.5);
   g('torch_post', 10.4, -60.5); g('torch_post', -10.2, -60.8);
   // ---- the great stair and the forecourt
   g('vigil_kneeler', -14.8, -64.5, 25); g('vigil_kneeler', 14.8, -64.5, -25);

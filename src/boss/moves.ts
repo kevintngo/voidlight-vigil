@@ -35,17 +35,17 @@
 //            where he is), begin, end, parts }
 //
 // What was light and water in Evensong is ice and snow here: the leap's ring is the snow the floor throws off, the
-// Chorale's rings are the wind off her wings (the Gale), the Hymn's blades are blades of her wings (the Volley), and
-// the Tide's wave is ice that runs out over the floor from her sweep (the Rime). Their seconds and their harm are the
-// same.
+// Hymn's blades are blades of her wings (the Volley), and the Tide's wave is ice that runs out over the floor from her
+// sweep (the Rime). Their seconds and their harm are the same. Evensong's Chorale has nothing here: its rings were
+// walls of snow driven out by her wings from a half crouch (the Gale), and Kevin had that one taken out (2026-12-06).
 
 /** What a blow of hers costs the knight (who has a hundred). */
-export const DAMAGE = { cut: 30, cut2: 24, cleave: 48, thrust: 42, spin: 34, stomp: 30, rime: 34, crest: 28, gale: 21, leapRing: 20, volley: 14 };
+export const DAMAGE = { cut: 30, cut2: 24, cleave: 48, thrust: 42, spin: 34, stomp: 30, rime: 34, crest: 28, leapRing: 20, volley: 14 };
 export interface Arm { damage: number; poise: number; heavy: boolean; knockdown?: boolean }
 export interface Touch { r: number; power: number; line?: boolean; on?: (b: Mind) => void }
 export interface Part {
   clip?: string; at?: number; fade?: number; to?: number; hold?: number | ((b: Mind) => number);
-  speed?: number; stage?: 'windup' | 'active' | 'recover'; beat?: boolean; track?: number;
+  speed?: number; stage?: 'windup' | 'active' | 'recover'; track?: number;
   travel?: number | ((b: Mind) => number); back?: number; side?: number;
   arm?: Arm; aim?: number; stoop?: number; lower?: number; up?: number; snap?: boolean;
   touch?: Touch; arms?: { clip: string; t0: number; t1: number }; wings?: number;
@@ -64,7 +64,7 @@ export interface Mind {
   var: Record<string, number>;
   rand(): number;
   lungeAim(): void; leapStart(): void; leapFly(): void; leapLand(): void; leapRing(): void; stompLand(): void;
-  beat(strength: number): void; galeRing(): void; volleyCast(): void; volleyLoose(): void; rimeLoose(): void;
+  volleyCast(): void; volleyLoose(): void; rimeLoose(): void;
 }
 
 const CUT: Arm = { damage: DAMAGE.cut, poise: 20, heavy: false };          // a cut of the sweep
@@ -219,24 +219,7 @@ const TABLE: Record<string, Omit<Move, 'name'>> = {
     ],
   },
 
-  // 7. The Gale (phase two; Evensong's Chorale): her wings beat, and each beat drives a wall of snow out over the floor,
-  //    one after another. Both fists hold the blade raised over her head through it (the cleave's own raise, as a layer
-  //    on her arms): the roar's own arms lowered a blade that could not hurt across the ground in front of her.
-  gale: {
-    phase: 2, range: [0, 40], arc: Math.PI, aim: 0, weight: 1.8, cool: 14,
-    w: (_b, s) => (s.dist > 9 ? 1.6 : 1),
-    begin(b) { b.var.rings = b.hp < b.hpMax * 0.25 ? 4 : 3; },
-    parts: [
-      { clip: 'roar', at: 0.35, fade: 0.4, to: 1.5, speed: 0.85, stage: 'windup', track: 1, wings: 1, arms: { clip: 'cast', t0: 0.3, t1: 0.68 }, on: (b) => b.beat(0.35) },
-      { to: 2.05, speed: 0.5, stage: 'active', beat: true, wings: 1, arms: { clip: 'cast', t0: 0.68, t1: 0.76 }, on: (b) => b.galeRing() },       // 1.1 s between them: a roll through one is over before the next arrives
-      { to: 2.6, speed: 0.5, stage: 'active', beat: true, wings: 1, arms: { clip: 'cast', t0: 0.76, t1: 0.84 }, on: (b) => b.galeRing() },
-      { to: 3.15, speed: 0.5, stage: 'active', beat: true, wings: 1, arms: { clip: 'cast', t0: 0.84, t1: 0.92 }, on: (b) => b.galeRing() },
-      { when: (b) => b.var.rings > 3, to: 3.7, speed: 0.5, stage: 'active', beat: true, wings: 1, arms: { clip: 'cast', t0: 0.92, t1: 1.0 }, on: (b) => b.galeRing() },
-      { to: 4.1, speed: 0.8, stage: 'recover', arms: { clip: 'cast', t0: 0.95, t1: 0.32 } },        // she lowers the blade the way it went up: the opening for whoever came through the snow
-    ],
-  },
-
-  // 8. The Volley (phase two; Evensong's Hymn): blades break off her wings and hang in the air round her, then fly at
+  // 7. The Volley (phase two; Evensong's Hymn): blades break off her wings and hang in the air round her, then fly at
   //    him one after another. The sword stands UPRIGHT in her right fist while the left hand casts.
   volley: {
     phase: 2, range: [0, 40], arc: Math.PI, aim: 0, weight: 1.8, cool: 14,
@@ -248,7 +231,7 @@ const TABLE: Record<string, Omit<Move, 'name'>> = {
     ],
   },
 
-  // 9. Descant (phase two): five hits, quick: the sweep's two cuts twice over, and out of the last one the blade goes
+  // 8. Descant (phase two): five hits, quick: the sweep's two cuts twice over, and out of the last one the blade goes
   //    up for the cleave.
   descant: {
     phase: 2, range: [2.6, 6.4], arc: 1.5, aim: SIDE, weight: 2.4, cool: 10,
@@ -264,8 +247,8 @@ const TABLE: Record<string, Omit<Move, 'name'>> = {
     ],
   },
 
-  // 10. The Rime (phase two; Evensong's Tide): a level sweep just over the floor (she leans into it until the point
-  //     cuts the stone), and from where the blade's reach ends a crest of ice runs out across the hall. Roll through it.
+  // 9. The Rime (phase two; Evensong's Tide): a level sweep just over the floor (she leans into it until the point
+  //    cuts the stone), and from where the blade's reach ends a crest of ice runs out across the hall. Roll through it.
   rime: {
     phase: 2, range: [2.4, 40], arc: 1.4, aim: 1.05, weight: 1.8, cool: 12,
     w: (_b, s) => (s.dist > 9 ? 1.6 : 1),
@@ -279,5 +262,5 @@ const TABLE: Record<string, Omit<Move, 'name'>> = {
 };
 
 /** The order she weighs them in. */
-export const ORDER = ['sweep', 'cleave', 'lunge', 'spin', 'leap', 'stomp', 'gale', 'volley', 'descant', 'rime'] as const;
+export const ORDER = ['sweep', 'cleave', 'lunge', 'spin', 'leap', 'stomp', 'volley', 'descant', 'rime'] as const;
 export const MOVES = Object.fromEntries(ORDER.map((name) => [name, { name, ...TABLE[name] }])) as Record<(typeof ORDER)[number], Move>;
