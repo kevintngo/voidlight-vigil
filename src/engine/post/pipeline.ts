@@ -11,7 +11,7 @@ import { LENS, uPx, uRes, uViewH } from '../uniforms';
 import { CAM, VIEW, camera, worldToScreen } from '../view';
 import {
   AOU, AO_FS, BLURU, BLUR_FS, CAMU, DOFINU, DOFIN_FS, DOFU, DOF_FS, FXU, GRADEU, GRADE_FS, HAZE_N, OUTU, OUT_FS, PASS_VS, PYRU, PYR_DOWN_FS, PYR_UP_FS, RESOLVE_FS, RESU, SKYU, SKY_FS, SKY_VS,
-  SSRU, SSR_FS, STREAKU, STREAK_FS, VOLU, VOL_FS,
+  SOFT_BACK, SSRU, SSR_FS, STREAKU, STREAK_FS, VOLU, VOL_FS,
 } from './shaders';
 
 // A lamp out of reach of a pixel lights nothing there: skip its shading rather than multiply it by zero.
@@ -160,11 +160,11 @@ export const Post = {
     CAMU.tDepth.value = R.scene.depthTexture;
     const norm = R.scene.textures[1];
     norm.minFilter = norm.magFilter = NearestFilter;
-    AOU.tNorm.value = SSRU.tNorm.value = norm;
+    AOU.tNorm.value = SSRU.tNorm.value = RESU.tGn.value = norm;
     SSRU.tScene.value = RESU.tScene.value = FXU.tScene.value = R.scene.textures[0]; SSRU.tFx.value = RESU.tFx.value = R.fx.texture; RESU.tAO.value = R.ao.texture; RESU.tSSR.value = R.ssr.texture; RESU.tVol.value = R.vol.texture;
     BLURU.uInPx.value.set(1 / hw, 1 / hh);
     R.streak = rt(this.down[2].width, this.down[2].height, true);
-    GRADEU.tColor.value = DOFINU.tColor.value = R.hdr.texture; GRADEU.tD0.value = this.down[0].texture; GRADEU.tD1.value = this.down[1].texture; GRADEU.tBloom.value = this.up[0].texture;
+    GRADEU.tColor.value = DOFINU.tColor.value = R.hdr.texture; GRADEU.tD0.value = this.down[0].texture; GRADEU.tD1.value = this.down[1].texture; SOFT_BACK.value = this.down[3].texture; GRADEU.tBloom.value = this.up[0].texture;
     GRADEU.tDof.value = R.dof.texture; GRADEU.tRain.value = R.rain.texture; GRADEU.tStreak.value = R.streak.texture; DOFU.tIn.value = R.dof0.texture; DOFU.uInPx.value.set(1 / hw, 1 / hh);
     STREAKU.tColor.value = this.down[2].texture; STREAKU.uPx.value.set(1 / this.down[2].width, 1 / this.down[2].height);
     OUTU.tColor.value = R.ldr.texture; OUTU.uSrcPx.value.set(1 / iw, 1 / ih);

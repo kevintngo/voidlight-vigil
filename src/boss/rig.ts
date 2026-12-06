@@ -7,13 +7,14 @@
 //     its turn back the same way;
 //   - both arms may be taken from another capture (the leap is a leaper's body with a swordswoman's arms);
 //   - a blow she takes is added on top of whatever she is doing (her trunk gives, the struck leg gives).
-import { BackSide, DoubleSide, Group, Quaternion, Vector3, Vector4, type Bone, type IUniform, type Mesh, type MeshStandardMaterial, type Object3D, type Texture } from 'three';
+import { BackSide, BufferAttribute, DoubleSide, Group, Quaternion, Vector3, Vector4, type Bone, type BufferGeometry, type IUniform, type Mesh, type MeshStandardMaterial, type Object3D, type Texture } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { fetchAsset } from '../core/device';
 import { clamp } from '../core/math';
 import { compressMaps } from '../engine/compress';
 import { BODY, patch, type Patch } from '../engine/materials';
 import { renderer } from '../engine/post/pipeline';
+import { SOFT_BACK } from '../engine/post/shaders';
 
 /** How tall she stands (m): as she stood in Evensong. */
 export const TALL = 6.6;
@@ -84,16 +85,92 @@ float bossCell(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p
 };
 /** What she carries is as near whatever lights her as her own ribs are: the same ceiling on what the lamps give it. */
 export const ownIce: Patch = {
-  key: 'bossice',
+  key: 'bossice', centroid: true,
   // The place's ice has its frost and its old breaks where they are in the world, as a crystal in the ground may. In a
   // blade that is carried they would stay where they were as it went through them: a wing opening had its frost
   // swimming over every blade. Hers are where they are in the ice: `vgOwn` is the place in it, in metres.
   // (Kevin, 2026-12-06, of the film: "it seems like there was some flickering/z-fighting on the boss's wings".)
-  vsPars: 'varying vec3 vgOwn;',
-  vsMove: 'vgOwn = position*vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));',
-  fsPars: '#define VG_CARRIED\nvarying vec3 vgOwn;',
+  // `vgEye` is where the eye is in that same frame (what is inside the ice is seen past its face from there), and
+  // `tVgSoft` the picture of a frame ago gone very soft, which is what shows through it (world/vigil/vigil.ts: ice).
+  // `vgS1` and `vgS2` are the way its face is turned with the relief smaller than a thumb, and than a hand, smoothed
+  // out of it (`soften`, below): what lights it from far enough off that a pixel covers that much of it. (A blade of
+  // her wings is drawn thinner than it was cast and lit as it was cast, as wings.ts has it: so are these.)
+  uniforms: { tVgSoft: SOFT_BACK } as Record<string, IUniform>,
+  vsPars: 'attribute vec3 vgSm1, vgSm2; varying vec3 vgOwn, vgEye; centroid varying vec3 vgS1, vgS2;',
+  vsMove: /* glsl */ `{ vec3 vgS = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)), vgC = cameraPosition - modelMatrix[3].xyz;
+    vgOwn = position*vgS; vgEye = vec3(dot(modelMatrix[0].xyz, vgC), dot(modelMatrix[1].xyz, vgC), dot(modelMatrix[2].xyz, vgC))/vgS;
+    vec3 vgThin = vec3(1., 1., min(vgS.z/max(vgS.x, 1e-6), 1.));
+    vgS1 = normalMatrix*(vgSm1*vgThin); vgS2 = normalMatrix*(vgSm2*vgThin); }`,
+  fsPars: '#define VG_CARRIED\nvarying vec3 vgOwn, vgEye; centroid varying vec3 vgS1, vgS2; uniform sampler2D tVgSoft; float vgCalm = 0.;',
   fsLight: 'totalEmissiveRadiance /= 1. + dot(totalEmissiveRadiance, vec3(.3, .5, .2))*1.5;',
+  // (and the last pass does not sharpen it: engine/materials.ts, vdCalm)
+  fsEnd: 'vdCalm = vgCalm;',
 };
+
+/** How wide the two smoothings of `soften` are, in metres (each is a bell this wide at its shoulders). */
+const SOFT = [0.008, 0.024];
+/**
+ * Give a carried piece of ice the two smoothed copies of the way its face is turned that `ownIce` lights it by from
+ * far off (`vgSm1`, `vgSm2`). A blade of her wings is ridged like a feather, ridges a finger apart: from where she is
+ * fought each pixel fell on one side of one ridge, and which one changed with every hair's breadth she or the eye
+ * moved, so the whole wing shimmered (Kevin, 2026-12-06: "there is still a lot of flickering issues on the wing and
+ * sword"). Drawn sixteen times as fine and shrunk, the same wing is calm, with its barbs soft and its big facets
+ * whole: that picture is what these are for. Each corner takes the mean of the corners near it on its own side of the
+ * ice (the far face of a thin blade is nearer than its neighbours are, and looks the other way).
+ * `size`: how big the model is drawn on each of its axes, a typical one (metres to its unit); `cast`: the same for
+ * its third axis as it was cast, where it is drawn thinner than that.
+ */
+export function soften(geo: BufferGeometry, size: readonly [number, number, number], cast = size[2]): void {
+  if (geo.getAttribute('vgSm1')) return;
+  const P = geo.getAttribute('position'), N = geo.getAttribute('normal'), I = geo.index, n = P.count;
+  if (!N) return;
+  const q = new Float32Array(n * 3), nn = new Float32Array(n * 3), w = new Float32Array(n), ns = [size[0], size[1], cast];
+  let lo = [Infinity, Infinity, Infinity];
+  for (let i = 0; i < n; i++) {
+    const x = P.getX(i) * size[0], y = P.getY(i) * size[1], z = P.getZ(i) * size[2];
+    q[i * 3] = x; q[i * 3 + 1] = y; q[i * 3 + 2] = z; lo = [Math.min(lo[0], x), Math.min(lo[1], y), Math.min(lo[2], z)];
+    const a = N.getX(i) / ns[0], b = N.getY(i) / ns[1], c = N.getZ(i) / ns[2], l = Math.hypot(a, b, c) || 1;
+    nn[i * 3] = a / l; nn[i * 3 + 1] = b / l; nn[i * 3 + 2] = c / l;
+  }
+  // (a corner counts for as much of the surface as is its share of the faces that meet at it)
+  for (let t = 0, T = (I ? I.count : n) / 3; t < T; t++) {
+    const a = (I ? I.getX(t * 3) : t * 3) * 3, b = (I ? I.getX(t * 3 + 1) : t * 3 + 1) * 3, c = (I ? I.getX(t * 3 + 2) : t * 3 + 2) * 3;
+    const ux = q[b] - q[a], uy = q[b + 1] - q[a + 1], uz = q[b + 2] - q[a + 2], vx = q[c] - q[a], vy = q[c + 1] - q[a + 1], vz = q[c + 2] - q[a + 2];
+    const ar = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 6;
+    w[a / 3] += ar; w[b / 3] += ar; w[c / 3] += ar;
+  }
+  SOFT.forEach((sigma, k) => {
+    const reach = sigma * 2.5, r2 = reach * reach, inv = 1 / reach, fall = -1 / (2 * sigma * sigma);
+    const key = (x: number, y: number, z: number) => x + y * 4096 + z * 16777216;
+    const grid = new Map<number, number[]>();
+    for (let i = 0; i < n; i++) {
+      const h = key(Math.floor((q[i * 3] - lo[0]) * inv), Math.floor((q[i * 3 + 1] - lo[1]) * inv), Math.floor((q[i * 3 + 2] - lo[2]) * inv));
+      const c = grid.get(h); if (c) c.push(i); else grid.set(h, [i]);
+    }
+    const out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2], cx = Math.floor((x - lo[0]) * inv), cy = Math.floor((y - lo[1]) * inv), cz = Math.floor((z - lo[2]) * inv);
+      let rx = nn[i * 3], ry = nn[i * 3 + 1], rz = nn[i * 3 + 2];
+      // (three goes: the first finds which way this side of the ice faces, the next two keep to that side)
+      for (let go = 0; go < 3; go++) {
+        let sx = 0, sy = 0, sz = 0; const least = go ? 0 : -0.25;
+        for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (cx + dx < 0 || cy + dy < 0 || cz + dz < 0) continue;
+          const c = grid.get(key(cx + dx, cy + dy, cz + dz)); if (!c) continue;
+          for (const j of c) {
+            const ex = q[j * 3] - x, ey = q[j * 3 + 1] - y, ez = q[j * 3 + 2] - z, d2 = ex * ex + ey * ey + ez * ez; if (d2 > r2) continue;
+            const jx = nn[j * 3], jy = nn[j * 3 + 1], jz = nn[j * 3 + 2]; if (jx * rx + jy * ry + jz * rz <= least) continue;
+            const g = Math.exp(d2 * fall) * (w[j] + 1e-9); sx += jx * g; sy += jy * g; sz += jz * g;
+          }
+        }
+        const l = Math.hypot(sx, sy, sz); if (l > 1e-12) { rx = sx / l; ry = sy / l; rz = sz / l; }
+      }
+      const ax = rx * ns[0], ay = ry * ns[1], az = rz * ns[2], l = Math.hypot(ax, ay, az) || 1;
+      out[i * 3] = ax / l; out[i * 3 + 1] = ay / l; out[i * 3 + 2] = az / l;
+    }
+    geo.setAttribute('vgSm' + (k + 1), new BufferAttribute(out, 3));
+  });
+}
 
 /** Fetch the body and what it does. */
 export async function loadKeeper(aniso: number): Promise<void> {

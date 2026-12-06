@@ -191,6 +191,20 @@ float vgGround(vec2 g){
  * blue-green with the thickness of it (red is the first thing ice takes out of light). The picture behind it is last
  * frame's, which nothing can tell. The moon behind a crystal lights it through, and so does a fire near it; and inside
  * it, at two depths, the cracks and the white of old breaks stand where they are while the eye goes round them.
+ *
+ * Ice that is carried (VG_CARRIED: the keeper's sword and her wings, boss/rig.ts) is the same ice, drawn so that it
+ * holds still while it moves. (Kevin, 2026-12-06: "there is still a lot of flickering issues on the wing and sword.")
+ * Measured on film, two things were wrong with it. Standing in her hand, her sword had four times the one-frame
+ * flashes of the same sword held frozen: the moon and the fires caught in relief finer than the pixels on ice as
+ * smooth as glass, last frame's picture looked up through every facet of that relief, and specks of white paint read
+ * as frost one frame and as clear ice the next. And with the eye turning half a pixel a frame, nine pixels in ten of
+ * a wing were not what their neighbours said they should be, where the same wing drawn sixteen times as fine and
+ * shrunk had one in six: nearly all of that was the last pass, which sharpens, doubling relief that was already as
+ * hard as pixels can show. So for what is carried: the frost is read from the paint gone a little soft; what the
+ * pixels cannot hold of the relief is taken out of the way the surface faces (boss/rig.ts: soften) and put into how
+ * rough it is; the ice is a little less smooth; what shows through it is the picture behind gone very soft (its
+ * colour, not its shapes, which lagged a frame behind the blade and trailed after it); and it is not sharpened
+ * (vgCalm, and engine/materials.ts: vdCalm).
  */
 const icePatch: Patch = {
   key: 'vgice', wet: 0,
@@ -202,7 +216,11 @@ float vgIce = 0., vgFrost = 0.; vec3 vgAt;
 float vgCrack(vec3 p){ float a = fn(p.xy*2.1 + p.z*1.3), b = fn(p.zy*2.7 + p.x*1.9 + 5.); return pow(1. - abs(a + b - 1.), 9.); }
 `,
   fsAlbedo: /* glsl */ `{
-    vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    vec3 c = diffuseColor.rgb;
+    #if defined(VG_CARRIED) && defined(USE_MAP)
+    c = texture2D(map, vMapUv, 1.5).rgb*diffuse;
+    #endif
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
     // what of this is ice: whatever was painted the blue of it (the rock it stands in and the snow on it are grey)
     vgIce = smoothstep(.1, .3, (mx - mn)/max(mx, .02))*smoothstep(.0, .05, min(c.b, c.g) - c.r)*smoothstep(.06, .2, mx);
     // (its frost and its old breaks are where they are in the world; in ice that is carried they are where they are in
@@ -215,9 +233,33 @@ float vgCrack(vec3 p){ float a = fn(p.xy*2.1 + p.z*1.3), b = fn(p.zy*2.7 + p.x*1
     float fr = fn(vgAt.xz*2.3 + vgAt.y*1.7)*.55 + fn(vgAt.xy*8.7 + vgAt.z*4.1)*.45;
     // frost keeps to the edges and the tops, and lies in patches on the faces
     vgFrost = smoothstep(.5, .78, fr + (mx - .55)*.5);
-    diffuseColor.rgb = mix(c, mix(vec3(.04, .065, .085), vec3(.5, .56, .63), vgFrost), vgIce);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.04, .065, .085), vec3(.5, .56, .63), vgFrost), vgIce);
   }`,
-  fsSurface: 'roughnessFactor = mix(roughnessFactor, mix(.07, .5, vgFrost), vgIce); metalnessFactor *= 1. - vgIce;',
+  fsSurface: /* glsl */ `
+    #ifdef VG_CARRIED
+    roughnessFactor = mix(roughnessFactor, mix(.15, .5, vgFrost), vgIce);
+    #else
+    roughnessFactor = mix(roughnessFactor, mix(.07, .5, vgFrost), vgIce);
+    #endif
+    metalnessFactor *= 1. - vgIce;`,
+  // (how fast the way the surface faces changes from one pixel to the next is how much of its relief the pixels are
+  // missing: that much of it is smoothed away, and the light it would have thrown in points is spread instead)
+  fsNormal: /* glsl */ `
+    #ifdef VG_CARRIED
+    // (her ice from far off: once a pixel covers more of a blade than its ridges are apart, it is lit by the way the
+    // blade faces with those ridges smoothed out of it, and from further still with its larger relief gone too:
+    // boss/rig.ts, soften. What the painted relief adds to that goes by half. vgPix: how much of the ice a pixel
+    // covers, in metres; vgCalm: from how near the last pass leaves it unsharpened, all but the closest looks at it)
+    { float vgPix = length(fwidth(vgOwn)), vgK1 = smoothstep(.0035, .009, vgPix), vgK2 = smoothstep(.015, .036, vgPix);
+      vgCalm = smoothstep(.0016, .005, vgPix);
+      if (vgK1 > 0. && dot(vgS1, vgS1) > .01){
+        vec3 vgBase = normalize(mix(mix(nonPerturbedNormal, normalize(vgS1), vgK1), normalize(vgS2), vgK2));
+        normal = normalize(vgBase + (normal - nonPerturbedNormal)*(1. - .5*vgK1));
+        nonPerturbedNormal = vgBase; } }
+    { vec3 vgDx = dFdx(normal), vgDy = dFdy(normal); float vgVar = dot(vgDx, vgDx) + dot(vgDy, vgDy);
+      normal = normalize(mix(normal, nonPerturbedNormal, .65*smoothstep(.03, .5, vgVar)));
+      float vgA = roughnessFactor*roughnessFactor; roughnessFactor = sqrt(sqrt(min(vgA*vgA + min(vgVar*.5, .18), 1.))); }
+    #endif`,
   fsEmissive: 'totalEmissiveRadiance *= 1. - .7*vgIce;',
   fsLight: /* glsl */ `if (vgIce > .01){
     vec3 vgN = normal, vgV = geometryViewDir; float vgNv = saturate(dot(vgN, vgV)), vgDist = length(vViewPosition);
@@ -233,10 +275,18 @@ float vgCrack(vec3 p){ float a = fn(p.xy*2.1 + p.z*1.3), b = fn(p.zy*2.7 + p.x*1
     // ---- what is behind it, bent: thicker through the middle of a crystal than at its edge
     float vgTh = .3 + .7*vgNv;
     vec3 vgAb = exp(-vec3(1.7, .72, .52)*vgTh*1.5);
-    vec2 vgUv = gl_FragCoord.xy/uVgRes, vgOff = -vgN.xy*vec2(uVgRes.y/uVgRes.x, 1.)*(.26/max(vgDist, 1.6))*(.4 + .6*vgNv);
+    vec2 vgUv = gl_FragCoord.xy/uVgRes;
+    #ifdef VG_CARRIED
+    vec2 vgOff = -normalize(mix(nonPerturbedNormal, vgN, .35)).xy*vec2(uVgRes.y/uVgRes.x, 1.)*(.26/max(vgDist, 1.6))*(.4 + .6*vgNv);
+    vec3 vgBack = texture2D(tVgSoft, clamp(vgUv + vgOff, .003, .997)).rgb;
+    // ---- and what is in it: cracks and old breaks, a hand and a forearm down (the eye's place in the ice's own frame)
+    vec3 vgW = normalize(vgOwn - vgEye);
+    #else
+    vec2 vgOff = -vgN.xy*vec2(uVgRes.y/uVgRes.x, 1.)*(.26/max(vgDist, 1.6))*(.4 + .6*vgNv);
     vec3 vgBack = vec3(texture2D(tVgBack, clamp(vgUv + vgOff*.92, .003, .997)).r, texture2D(tVgBack, clamp(vgUv + vgOff, .003, .997)).g, texture2D(tVgBack, clamp(vgUv + vgOff*1.09, .003, .997)).b);
     // ---- and what is in it: cracks and old breaks, a hand and a forearm down
     vec3 vgW = normalize(vWPos - cameraPosition);
+    #endif
     float vgIn = vgCrack(vgAt + vgW*.16)*.7 + vgCrack(vgAt*.6 + vgW*.34 + 9.)*.5;
     vec3 vgAmb = reflectedLight.indirectDiffuse/max(material.diffuseContribution, vec3(.02));
     vec3 vgBody = vgBack*vgAb + (vgThru*vec3(.46, .72, .86) + vgAmb*vec3(.035, .055, .07))*(.22 + vgIn*.9)*(.4 + .6*vgTh);

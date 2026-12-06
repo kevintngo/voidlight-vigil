@@ -62,7 +62,8 @@ function spit(b: Keeper, n: number): void {
 // from the first picture to the last.
 //   the hall, from above and behind the knight as they come to a stop: what waits in the middle of it
 //   her face, level with it: her head comes up, and she says what she has to say
-//   the knight's helm, hearing the end of that; their blade comes up
+//   the knight's helm, hearing the end of that, and standing as they stood (their blade came up here once, in one
+//   snap: Kevin, 2026-12-06, "looks awkward and too snappy. maybe not have that")
 //   her wings open, and everything in the hall answers
 //   her sword of ice comes up, and is drawn back
 //   from above: one sweep of it sends frost away over the floor to the walls and lays the fires over
@@ -93,7 +94,7 @@ export function keeperWakes(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece 
     { dur: D(0), from: view(kx0 + 2.6, y0 + 6.4, kz + 12.4, X, y0 + 2.6, Z, 42), to: view(kx0 + 1.6, y0 + 3.4, kz + 8.5, X, y0 + 2.4, Z, 42), ease: 'out' },
     // 1  helm: level with it, on a long lens; the fires gutter, its head comes up, it speaks
     { dur: D(1), from: view(X - 2.7, hd.y + 0.5, Z + 5.8, X + 0.1, hd.y - 0.2, Z, 21), to: view(X - 2.1, hd.y + 0.4, Z + 5, X + 0.1, hd.y - 0.2, Z, 21), apert: 0.03 },
-    // 2  hears: the knight's helm, at its own height; the blade comes up
+    // 2  hears: the knight's helm, at its own height
     { dur: D(2), from: view(kx0 - 0.95, y0 + 1.78, kz - 2.8, kx0 + 0.04, y0 + 1.66, kz, 20), to: view(kx0 - 0.8, y0 + 1.78, kz - 2.6, kx0 + 0.04, y0 + 1.66, kz, 20), apert: 0.07 },
     // 3  opens: all of her, from before her and to one side (the sword stands up before her face: from square on it
     //    would hide it), at the height of her breast: her wings open, and everything in the hall answers
@@ -130,7 +131,6 @@ export function keeperWakes(b: Keeper, h: Hero, nav: NavField, S: Stage): Piece 
     cues: [
       [C.helm + 0.2, () => { b.starTo = 0.7; Show.set('fire', 0.3, 2.2); Sound.at('star_gather', X, Z, 0.5, 0.5); }],
       [SAID, () => { Sound.say('vo_wake'); }],
-      [C.hears + 1.2, () => { Input.wield = true; h.flare = 8; Sound.at('swing1', kx0, kz, 0.6, 1.2); }],
       // (her sword comes up before her as her wings open, and no more than that: she does not posture)
       [C.opens + 0.1, () => { b.rig.play('powerup', { at: 0.4, fade: 0.6, speed: 0.6, travel: 0, rise: 0 }); b.wings.open = 0.35; }],
       [FLARE, () => {

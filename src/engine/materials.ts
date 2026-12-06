@@ -93,7 +93,7 @@ export function veilBlend<T extends Blendable>(m: T): T {
 }
 
 // ---- the scene's second colour buffer (see post/pipeline.ts)
-const G_OUT = 'layout(location = 1) out highp vec4 gNorm;\n';
+const G_OUT = 'layout(location = 1) out highp vec4 gNorm;\nfloat vdCalm = 0.;\n';
 /**
  * Whatever is drawn without a patch (sprites, effects, three's own passes) writes nothing there: a zero, which every
  * way of blending used here adds as nothing.
@@ -137,7 +137,11 @@ export interface Patch {
   fsNormal?: string;
   /** after emissivemap_fragment: may change totalEmissiveRadiance */
   fsEmissive?: string;
-  /** last: may change gl_FragColor.rgb */
+  /**
+   * last: may change gl_FragColor.rgb. And may set `vdCalm` (0..1): how much of the last pass's sharpening this
+   * surface is spared. (It is carried to that pass as the length of the normal written beside the colour, which
+   * everything that reads that normal makes a unit of first: post/shaders.ts, RESOLVE and OUT.)
+   */
   fsEnd?: string;
   /** after the lights are summed: may scale reflectedLight.*, and vdRefl (the share of the sky's mirror left to the reflection pass). vdKey is how much of the key reached here (1 lit, 0 in its shadow) */
   fsLight?: string;
@@ -145,6 +149,14 @@ export interface Patch {
   vsEnd?: string;
   /** this surface does its own weather: the place's patch leaves its snow off it (VD_OWN is defined) */
   own?: boolean;
+  /**
+   * the way the surface faces is read inside each triangle, never past its edge. (With the multisampling on, a
+   * triangle that covers part of a pixel but not its middle is shaded as if it reached the middle: what it carries is
+   * run on past its edge to there. On a mesh whose triangles are a pixel or two across and turn sharply from one to
+   * the next, that is most of them, and the direction arrived at can be anything: sparks that change with every
+   * hair's breadth of movement. Only for such meshes: slopes taken of it across a pixel are rough at the edges.)
+   */
+  centroid?: boolean;
 }
 
 /**
@@ -269,7 +281,7 @@ const REFL = /* glsl */ `#ifdef STANDARD
 `;
 const G_WRITE = /* glsl */ `
 #ifdef STANDARD
-  gNorm = vec4(inverseTransformDirection(normal, viewMatrix), material.roughness + .02); gl_FragColor.a = 1. - clamp(vdRefl, 0., .98);
+  gNorm = vec4(inverseTransformDirection(normal, viewMatrix)*(1. + 3.*vdCalm), material.roughness + .02); gl_FragColor.a = 1. - clamp(vdRefl, 0., .98);
 #else
   gNorm = vec4(0.);
 #endif
@@ -310,6 +322,11 @@ export function patch<T extends Material>(m: T, ...patches: Patch[]): T {
       .replace('#include <opaque_fragment>', (solid ? (body ? RIM : GLINT) : '') + '#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + join((p) => p.fsEmissive))
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + join((p) => p.fsEnd) + (solid ? G_WRITE : '\ngNorm = vec4(0.);\n'));
+    if (all.some((p) => p.centroid)) {
+      const inside = (c: string): string => c.replace('varying vec3 vNormal;', 'centroid varying vec3 vNormal;');
+      shader.vertexShader = shader.vertexShader.replace('#include <normal_pars_vertex>', inside(ShaderChunk.normal_pars_vertex));
+      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_pars_fragment>', inside(ShaderChunk.normal_pars_fragment));
+    }
     const lod = all.reduce((a, p) => Math.max(a, p.lod ?? 0), 0);
     if (lod > 0) {
       const b = lod.toFixed(2);

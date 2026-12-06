@@ -2,7 +2,7 @@
 // buffer of normals, the air itself marched for mist, shafts of light and lightning, rain far off laid in as sheets,
 // then depth of field, bloom, water on the lens and a filmic grade. The noisy passes run at half size and are filtered;
 // a last pass sharpens the picture up to the size of the screen.
-import { Color, Matrix4, Vector2, Vector3, Vector4, type IUniform } from 'three';
+import { Color, Matrix4, Vector2, Vector3, Vector4, type IUniform, type Texture } from 'three';
 import { GLSL_NOISE_TEX, GLSL_ROOF, GLSL_SKY, LENS, ROOF, STORM, uNoise, uRes, uTime } from '../uniforms';
 import { CAM, VIEW, VIEW_PROJ } from '../view';
 
@@ -287,11 +287,11 @@ export const RESU: U = Object.assign({
   /** world heights between which geometry sinks into the dark below the land, and how far */
   uAbyss: { value: new Vector3(-7, -46, 0.96) }, uAbyssCol: { value: new Color(0.004, 0.006, 0.014) },
   /** streaks of falling rain, tiling: what the far sheets of it are drawn from */
-  tStreak: { value: null }, tNoise: uNoise,
+  tStreak: { value: null }, tGn: { value: null }, tNoise: uNoise,
   uRain: STORM.uRain, uWind: STORM.uWind, uFall: STORM.uFall, uKeyDir: STORM.uKeyDir, uKeyCol: STORM.uKeyCol, uFogCol: STORM.uFogCol, uFlash: STORM.uFlash,
 }, CAMU);
 export const RESOLVE_FS = /* glsl */ `${GLSL_CAM}
-uniform sampler2D tScene, tAO, tSSR, tVol, tFx, tStreak; uniform vec4 uHaze[${HAZE_N}]; uniform float uAOk, uRain; uniform vec3 uAbyss, uAbyssCol, uFall, uKeyDir, uKeyCol, uFogCol; uniform vec4 uWind, uFlash;
+uniform sampler2D tScene, tAO, tSSR, tVol, tFx, tStreak, tGn; uniform vec4 uHaze[${HAZE_N}]; uniform float uAOk, uRain; uniform vec3 uAbyss, uAbyssCol, uFall, uKeyDir, uKeyCol, uFogCol; uniform vec4 uWind, uFlash;
 ${GLSL_NOISE_TEX}
 void main(){
   vec2 uv = vUv; vec2 hz = vec2(0.); float asp = uRes.x/uRes.y;
@@ -318,7 +318,8 @@ void main(){
   }
   // the knight's spells and the marks they leave: rgb is their light, alpha what they let through of the scene
   vec4 fx = texture2D(tFx, uv); col = max(col*fx.a + fx.rgb, 0.);
-  gl_FragColor = vec4(col, 1.);
+  // (alpha: how much of the last pass's sharpening this pixel is spared, which its surface wrote as the length of its normal)
+  gl_FragColor = vec4(col, sat((length(texture2D(tGn, uv).xyz) - 1.03)*3.));
 }`;
 
 // ------------------------------------------------------------------ the image pyramid (bloom and the depth-of-field blur)
@@ -386,6 +387,8 @@ void main(){
 }`;
 
 // ------------------------------------------------------------------ grade: water on the lens, focus, bloom, filmic tonemap, colour, vignette
+/** The picture of a frame ago gone very soft (a sixteenth of its size, the bloom's fourth step down): what moving ice shows through itself. */
+export const SOFT_BACK: { value: Texture | null } = { value: null };
 export const GRADEU: U = Object.assign({
   tColor: { value: null }, tBloom: { value: null }, tD0: { value: null }, tD1: { value: null }, tDof: { value: null }, tStreak: { value: null }, tRain: { value: null },
   uExposure: { value: 1 }, uBloom: { value: 0.07 }, uVig: { value: 0.5 }, uFade: { value: 1 }, uAccent: { value: new Color(1, 0.62, 0.25) },
@@ -425,7 +428,7 @@ void main(){
   vec2 q = vUv - .5;
   // a lens parts the colours a little toward its edge; struck, for a few frames it parts them wide
   vec2 ca = q*dot(q, q)*(uCA + uHurt*.11);
-  vec3 col = vec3(texture2D(tColor, uv + ca).r, texture2D(tColor, uv).g, texture2D(tColor, uv - ca).b);
+  vec4 mid = texture2D(tColor, uv); vec3 col = vec3(texture2D(tColor, uv + ca).r, mid.g, texture2D(tColor, uv - ca).b);
   vec4 dof = texture2D(tDof, uv); col = mix(col, dof.rgb, dof.a);
   // the rain is laid over what the lens has made of the scene: every drop draws its own blur (world/rain.ts)
   col += texture2D(tRain, uv).rgb;
@@ -448,19 +451,23 @@ void main(){
   // and its edge closes in red while the rest of it loses a little of its colour
   col = mix(col, vec3(l)*vec3(1.06, .9, .88), uHurt*.3); col = mix(col, col*vec3(1.25, .22, .16) + vec3(.05, 0., 0.), smoothstep(.3, .82, rim)*uHurt*.85);
   col = pow(max(col*uFade, 0.), vec3(1./2.2));
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col, mid.a);
 }`;
 
 // ------------------------------------------------------------------ present: sharpen up to the size of the screen, grain
-export const OUTU: U = { tColor: { value: null }, uSrcPx: { value: new Vector2() }, uSharp: { value: 0.55 }, uGrain: { value: 0.022 }, uTime };
-export const OUT_FS = /* glsl */ `uniform sampler2D tColor; uniform vec2 uSrcPx; uniform float uSharp, uGrain, uTime; varying vec2 vUv;
+export const OUTU: U = { tColor: { value: null }, uSrcPx: { value: new Vector2() }, uSharp: { value: 0.55 }, uCalm: { value: 1 }, uGrain: { value: 0.022 }, uTime };
+export const OUT_FS = /* glsl */ `uniform sampler2D tColor; uniform vec2 uSrcPx; uniform float uSharp, uCalm, uGrain, uTime; varying vec2 vUv;
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
 void main(){
-  vec3 c = texture2D(tColor, vUv).rgb;
+  vec4 c0 = texture2D(tColor, vUv); vec3 c = c0.rgb;
   vec3 n = texture2D(tColor, vUv + vec2(0., uSrcPx.y)).rgb, s = texture2D(tColor, vUv - vec2(0., uSrcPx.y)).rgb, e = texture2D(tColor, vUv + vec2(uSrcPx.x, 0.)).rgb, w = texture2D(tColor, vUv - vec2(uSrcPx.x, 0.)).rgb;
   // contrast-adaptive sharpening: strong where the neighbourhood is flat, gentle on edges that are already hard
   vec3 mn = min(c, min(min(n, s), min(e, w))), mx = max(c, max(max(n, s), max(e, w)));
   vec3 amp = sqrt(clamp(min(mn, 1. - mx)/max(mx, vec3(1e-4)), 0., 1.)); vec3 k = amp*(-1./mix(8., 5., uSharp));
+  // (but not what asked to be spared it, which the grade hands on in its alpha: her ice is all relief the size of a
+  // pixel, bright against dark, and sharpened it was a different picture for every hair's breadth it moved. Left as
+  // the lens made it, it holds still: materials.ts, vdCalm)
+  k *= 1. - c0.a*uCalm;
   c = clamp((c + (n + s + e + w)*k)/(1. + 4.*k), 0., 1.);
   // fine grain, stronger in the dark, which also keeps the gradients from banding
   float g1 = h21(gl_FragCoord.xy + fract(uTime*3.7)*91.), g2 = h21(gl_FragCoord.xy*1.31 + fract(uTime*5.3)*57.);

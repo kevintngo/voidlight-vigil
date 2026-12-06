@@ -34,7 +34,7 @@ import { VFX } from '../vfx/stage';
 import type { NavField } from '../world/nav';
 import { Frost, carried, type Told } from './frost';
 import { DAMAGE, MOVES, ORDER, STOMP, type Arm, type Mind, type Move, type Part, type Seen, type Touch } from './moves';
-import { CLIPS, Rig, TALL, ownIce, uBoss, uBossHit, unmade, type Joint } from './rig';
+import { CLIPS, Rig, TALL, ownIce, soften, uBoss, uBossHit, unmade, type Joint } from './rig';
 import { Wings } from './wings';
 
 /** What she can take; the share of it left at which she is broken open (the second scene). */
@@ -221,6 +221,8 @@ export class Keeper implements Mind {
       const P = (q.mat.userData.patches as Patch[] | undefined) ?? [];
       if (!P.includes(ownIce)) patch(q.mat, ownIce);
       if (id === 'keeper_plume' && !P.includes(unmade)) patch(q.mat, unmade);
+      // (how big each is drawn: the sword as long as she is tall, a blade of her wings four metres and a third as thick as cast)
+      if (id === 'keeper_plume') soften(q.geo, [1.8, 2, 0.58], 1.8); else soften(q.geo, [3.27, 3.27, 3.27]);
     }
     // the sword in her right fist (HOLD)
     const H = HOLD;
